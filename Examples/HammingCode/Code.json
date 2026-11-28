@@ -1,0 +1,501 @@
+{
+  "targets": [
+    {
+      "isStage": true,
+      "name": "Stage",
+      "variables": {
+        "57278aefa14f407c85ea": [
+          "d1",
+          0
+        ],
+        "f539bf3c08a041fe8b59": [
+          "d2",
+          0
+        ],
+        "f3334404341c4ef1a407": [
+          "d3",
+          0
+        ],
+        "9765243b6b81489dbaed": [
+          "d4",
+          0
+        ],
+        "fe1ce404b02744ba853d": [
+          "Input",
+          0
+        ]
+      },
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {},
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "92968ac16b2f0c3f7835a6dacd172c7b",
+          "name": "Forest",
+          "bitmapResolution": 2,
+          "md5ext": "92968ac16b2f0c3f7835a6dacd172c7b.png",
+          "dataFormat": "png",
+          "rotationCenterX": 480,
+          "rotationCenterY": 360
+        }
+      ],
+      "sounds": [],
+      "layerOrder": 0,
+      "tempo": 60,
+      "volume": 100,
+      "videoTransparency": 50,
+      "videoState": "on",
+      "textToSpeechLanguage": null
+    },
+    {
+      "isStage": false,
+      "name": "Mouse",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "11302e408c63474a922c": {
+          "opcode": "event_whenflagclicked",
+          "next": "027cee9fc29046308f34",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 0,
+          "y": 0
+        },
+        "20b28712220642a4bcbc": {
+          "opcode": "data_showvariable",
+          "next": null,
+          "parent": "027cee9fc29046308f34",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Input",
+              "fe1ce404b02744ba853d"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "027cee9fc29046308f34": {
+          "opcode": "data_setvariableto",
+          "next": "20b28712220642a4bcbc",
+          "parent": "11302e408c63474a922c",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Input",
+              "fe1ce404b02744ba853d"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "cc50ac790dee4274ad82": {
+          "opcode": "event_whenflagclicked",
+          "next": "4a9f62467304401aa02f",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 300,
+          "y": 0
+        },
+        "4a9f62467304401aa02f": {
+          "opcode": "sensing_askandwait",
+          "next": "6c8d24ed01784638baa8",
+          "parent": "cc50ac790dee4274ad82",
+          "inputs": {
+            "QUESTION": [
+              1,
+              [
+                10,
+                "Welcher Bit?"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "92f06d83b4b748ba9875": {
+          "opcode": "sensing_answer",
+          "next": null,
+          "parent": "6c8d24ed01784638baa8",
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "6c8d24ed01784638baa8": {
+          "opcode": "data_setvariableto",
+          "next": "dc6f440453d949378b13",
+          "parent": "4a9f62467304401aa02f",
+          "inputs": {
+            "VALUE": [
+              2,
+              "92f06d83b4b748ba9875"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Input",
+              "fe1ce404b02744ba853d"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "692df81fd3574692a14e": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "ed1f35d12b074b0e840e",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Input",
+              "fe1ce404b02744ba853d"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ed1f35d12b074b0e840e": {
+          "opcode": "operator_letter_of",
+          "next": null,
+          "parent": "dc6f440453d949378b13",
+          "inputs": {
+            "LETTER": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ],
+            "STRING": [
+              2,
+              "692df81fd3574692a14e"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "dc6f440453d949378b13": {
+          "opcode": "data_setvariableto",
+          "next": "fbdc02b6a99e4f5fb6bd",
+          "parent": "6c8d24ed01784638baa8",
+          "inputs": {
+            "VALUE": [
+              2,
+              "ed1f35d12b074b0e840e"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "d1",
+              "57278aefa14f407c85ea"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "0496f473211f48c29b2e": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "a98b90b8f16f4365a8fa",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Input",
+              "fe1ce404b02744ba853d"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "a98b90b8f16f4365a8fa": {
+          "opcode": "operator_letter_of",
+          "next": null,
+          "parent": "fbdc02b6a99e4f5fb6bd",
+          "inputs": {
+            "LETTER": [
+              1,
+              [
+                4,
+                "2"
+              ]
+            ],
+            "STRING": [
+              2,
+              "0496f473211f48c29b2e"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "fbdc02b6a99e4f5fb6bd": {
+          "opcode": "data_setvariableto",
+          "next": "bc4b311f885648c1a0f6",
+          "parent": "dc6f440453d949378b13",
+          "inputs": {
+            "VALUE": [
+              2,
+              "a98b90b8f16f4365a8fa"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "d2",
+              "f539bf3c08a041fe8b59"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "81da4f332b49497cae4b": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "89510682409e4988a1d9",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Input",
+              "fe1ce404b02744ba853d"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "89510682409e4988a1d9": {
+          "opcode": "operator_letter_of",
+          "next": null,
+          "parent": "bc4b311f885648c1a0f6",
+          "inputs": {
+            "LETTER": [
+              1,
+              [
+                4,
+                "3"
+              ]
+            ],
+            "STRING": [
+              2,
+              "81da4f332b49497cae4b"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "bc4b311f885648c1a0f6": {
+          "opcode": "data_setvariableto",
+          "next": "08045afc4d3043838cb3",
+          "parent": "fbdc02b6a99e4f5fb6bd",
+          "inputs": {
+            "VALUE": [
+              2,
+              "89510682409e4988a1d9"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "d3",
+              "f3334404341c4ef1a407"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "1ca295cd9ed84e138112": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "430e15384fb04b0e8bcb",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Input",
+              "fe1ce404b02744ba853d"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "430e15384fb04b0e8bcb": {
+          "opcode": "operator_letter_of",
+          "next": null,
+          "parent": "08045afc4d3043838cb3",
+          "inputs": {
+            "LETTER": [
+              1,
+              [
+                4,
+                "4"
+              ]
+            ],
+            "STRING": [
+              2,
+              "1ca295cd9ed84e138112"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "08045afc4d3043838cb3": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "bc4b311f885648c1a0f6",
+          "inputs": {
+            "VALUE": [
+              2,
+              "430e15384fb04b0e8bcb"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "d4",
+              "9765243b6b81489dbaed"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "c5f76b65e30075c12d49ea8a8f7d6bad",
+          "name": "Mouse1-a",
+          "bitmapResolution": 1,
+          "md5ext": "c5f76b65e30075c12d49ea8a8f7d6bad.svg",
+          "dataFormat": "svg",
+          "rotationCenterX": 50,
+          "rotationCenterY": 27
+        }
+      ],
+      "sounds": [],
+      "layerOrder": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "all around"
+    }
+  ],
+  "monitors": [
+    {
+      "id": "57278aefa14f407c85ea",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "d1"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 5,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "f539bf3c08a041fe8b59",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "d2"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 10,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "f3334404341c4ef1a407",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "d3"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 15,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "9765243b6b81489dbaed",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "d4"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 20,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "fe1ce404b02744ba853d",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "Input"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 25,
+      "visible": true,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    }
+  ],
+  "extensions": [],
+  "meta": {
+    "semver": "3.0.0",
+    "vm": "0.2.0",
+    "agent": "scrape-transpiler/6.0"
+  }
+}

@@ -3100,14 +3100,16 @@ def build_project(ast: dict, asset_mgr: AssetManager) -> dict:
                 "width": 0,
                 "height": 0,
                 "x": 5,
-                "y": 5 + monitor_index * 5,
+                "y": monitor_index * 30 if (monitor_sprite, variable_name) in shown_variables else 0,
                 "visible": (monitor_sprite, variable_name) in shown_variables,
                 "sliderMin": 0,
                 "sliderMax": 100,
                 "isDiscrete": True,
             }
             monitors.append(monitor)
-            monitor_index += 1
+
+            if monitor["visible"]:
+                monitor_index += 1
 
     extensions = list(ast.get("extensions", []))
     _EXT_PREFIXES = {

@@ -1,0 +1,44 @@
+public Stage Buehne {
+	addBackdrop("Forest");
+}
+
+public Sprite Mouse {
+	addCostume("Mouse1-a");
+
+	public shown var Input = 0;
+	public shown var Output = 0;
+
+	onFlagClicked {
+		askAndWait("Welcher Bit?");
+		Input = answer;
+
+		d1 = Input.letter(1);
+		d2 = Input.letter(2);
+		d3 = Input.letter(3);
+		d4 = Input.letter(4);
+
+		p1 = 0;
+		p2 = 0;
+		p3 = 0;
+
+		if ((d1 + d2 + d4) % 2 == 0) {
+			p1 = 0;
+		} else {
+			p1 = 1;
+		}
+		
+		if ((d1 + d3 + d4) % 2 == 0) {
+			p2 = 0;
+		} else {
+			p2 = 1;
+		}
+
+		if ((d2 + d4 + d4) % 2 == 0) {
+			p3 = 0;
+		} else {
+			p3 = 1;
+		}
+
+		Output = join(p1, join(p2, join(d1, join(p3, join(d2, join(d3, d4))))));
+	}
+}
