@@ -2949,7 +2949,7 @@ def build_project(ast: dict, asset_mgr: AssetManager) -> dict:
 
     def collect_public_declarations(value):
         if isinstance(value, dict):
-            if value.get("type") == "VarDecl" and value.get("scope", "public") != "private":
+            if value.get("type") == "VarDecl" and value.get("scope", "private") != "private":
                 public_variables.setdefault(value["name"], new_id())
             for child in value.values():
                 collect_public_declarations(child)
@@ -3100,14 +3100,16 @@ def build_project(ast: dict, asset_mgr: AssetManager) -> dict:
                 "width": 0,
                 "height": 0,
                 "x": 5,
-                "y": 5 + monitor_index * 5,
+                "y": monitor_index * 30 if (monitor_sprite, variable_name) in shown_variables else 0,
                 "visible": (monitor_sprite, variable_name) in shown_variables,
                 "sliderMin": 0,
                 "sliderMax": 100,
                 "isDiscrete": True,
             }
             monitors.append(monitor)
-            monitor_index += 1
+
+            if monitor["visible"]:
+                monitor_index += 1
 
     extensions = list(ast.get("extensions", []))
     _EXT_PREFIXES = {

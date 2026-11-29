@@ -4,24 +4,40 @@
       "isStage": true,
       "name": "Stage",
       "variables": {
-        "57278aefa14f407c85ea": [
+        "5256ce062aba4b66a0d7": [
           "d1",
           0
         ],
-        "f539bf3c08a041fe8b59": [
+        "28bdb02e55dc45a99f1c": [
           "d2",
           0
         ],
-        "f3334404341c4ef1a407": [
+        "53f77ac6c8024bb1a11d": [
           "d3",
           0
         ],
-        "9765243b6b81489dbaed": [
+        "f2d56b5dfb3645629800": [
           "d4",
           0
         ],
-        "fe1ce404b02744ba853d": [
+        "4fa46bc2d60c45efa05b": [
+          "p1",
+          0
+        ],
+        "c388a1c4c2e34d519f78": [
+          "p2",
+          0
+        ],
+        "8d6c8c5d7fce469eb8e7": [
+          "p3",
+          0
+        ],
+        "5b0158b2fcdd4303af43": [
           "Input",
+          0
+        ],
+        "d62b5f61e8f04d90901a": [
+          "Output",
           0
         ]
       },
@@ -56,9 +72,9 @@
       "lists": {},
       "broadcasts": {},
       "blocks": {
-        "11302e408c63474a922c": {
+        "a78149535280485986f7": {
           "opcode": "event_whenflagclicked",
-          "next": "027cee9fc29046308f34",
+          "next": "bd351f1bcda44c3b9e0f",
           "parent": null,
           "inputs": {},
           "fields": {},
@@ -67,24 +83,24 @@
           "x": 0,
           "y": 0
         },
-        "20b28712220642a4bcbc": {
+        "b2fe864bd177406794f1": {
           "opcode": "data_showvariable",
           "next": null,
-          "parent": "027cee9fc29046308f34",
+          "parent": "bd351f1bcda44c3b9e0f",
           "inputs": {},
           "fields": {
             "VARIABLE": [
               "Input",
-              "fe1ce404b02744ba853d"
+              "5b0158b2fcdd4303af43"
             ]
           },
           "shadow": false,
           "topLevel": false
         },
-        "027cee9fc29046308f34": {
+        "bd351f1bcda44c3b9e0f": {
           "opcode": "data_setvariableto",
-          "next": "20b28712220642a4bcbc",
-          "parent": "11302e408c63474a922c",
+          "next": "b2fe864bd177406794f1",
+          "parent": "a78149535280485986f7",
           "inputs": {
             "VALUE": [
               1,
@@ -97,15 +113,15 @@
           "fields": {
             "VARIABLE": [
               "Input",
-              "fe1ce404b02744ba853d"
+              "5b0158b2fcdd4303af43"
             ]
           },
           "shadow": false,
           "topLevel": false
         },
-        "cc50ac790dee4274ad82": {
+        "17625195efc4434abc99": {
           "opcode": "event_whenflagclicked",
-          "next": "4a9f62467304401aa02f",
+          "next": "9fd24e9203494b778056",
           "parent": null,
           "inputs": {},
           "fields": {},
@@ -114,10 +130,57 @@
           "x": 300,
           "y": 0
         },
-        "4a9f62467304401aa02f": {
+        "8aa6ff90a10149c790c0": {
+          "opcode": "data_showvariable",
+          "next": null,
+          "parent": "9fd24e9203494b778056",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Output",
+              "d62b5f61e8f04d90901a"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "9fd24e9203494b778056": {
+          "opcode": "data_setvariableto",
+          "next": "8aa6ff90a10149c790c0",
+          "parent": "17625195efc4434abc99",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Output",
+              "d62b5f61e8f04d90901a"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "59fd9edea3264256b18a": {
+          "opcode": "event_whenflagclicked",
+          "next": "a7956567d930461fbcf8",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 600,
+          "y": 0
+        },
+        "a7956567d930461fbcf8": {
           "opcode": "sensing_askandwait",
-          "next": "6c8d24ed01784638baa8",
-          "parent": "cc50ac790dee4274ad82",
+          "next": "42bbfa9ac19346a98180",
+          "parent": "59fd9edea3264256b18a",
           "inputs": {
             "QUESTION": [
               1,
@@ -131,52 +194,52 @@
           "shadow": false,
           "topLevel": false
         },
-        "92f06d83b4b748ba9875": {
+        "278306d866b54ef0a380": {
           "opcode": "sensing_answer",
           "next": null,
-          "parent": "6c8d24ed01784638baa8",
+          "parent": "42bbfa9ac19346a98180",
           "inputs": {},
           "fields": {},
           "shadow": false,
           "topLevel": false
         },
-        "6c8d24ed01784638baa8": {
+        "42bbfa9ac19346a98180": {
           "opcode": "data_setvariableto",
-          "next": "dc6f440453d949378b13",
-          "parent": "4a9f62467304401aa02f",
+          "next": "991bc0bc60814f069b5c",
+          "parent": "a7956567d930461fbcf8",
           "inputs": {
             "VALUE": [
               2,
-              "92f06d83b4b748ba9875"
+              "278306d866b54ef0a380"
             ]
           },
           "fields": {
             "VARIABLE": [
               "Input",
-              "fe1ce404b02744ba853d"
+              "5b0158b2fcdd4303af43"
             ]
           },
           "shadow": false,
           "topLevel": false
         },
-        "692df81fd3574692a14e": {
+        "c068f41bf63a4e98b1ab": {
           "opcode": "data_variable",
           "next": null,
-          "parent": "ed1f35d12b074b0e840e",
+          "parent": "9fb94914c74a4495b0c0",
           "inputs": {},
           "fields": {
             "VARIABLE": [
               "Input",
-              "fe1ce404b02744ba853d"
+              "5b0158b2fcdd4303af43"
             ]
           },
           "shadow": false,
           "topLevel": false
         },
-        "ed1f35d12b074b0e840e": {
+        "9fb94914c74a4495b0c0": {
           "opcode": "operator_letter_of",
           "next": null,
-          "parent": "dc6f440453d949378b13",
+          "parent": "991bc0bc60814f069b5c",
           "inputs": {
             "LETTER": [
               1,
@@ -187,50 +250,50 @@
             ],
             "STRING": [
               2,
-              "692df81fd3574692a14e"
+              "c068f41bf63a4e98b1ab"
             ]
           },
           "fields": {},
           "shadow": false,
           "topLevel": false
         },
-        "dc6f440453d949378b13": {
+        "991bc0bc60814f069b5c": {
           "opcode": "data_setvariableto",
-          "next": "fbdc02b6a99e4f5fb6bd",
-          "parent": "6c8d24ed01784638baa8",
+          "next": "cb3c9602fae6455cb0f5",
+          "parent": "42bbfa9ac19346a98180",
           "inputs": {
             "VALUE": [
               2,
-              "ed1f35d12b074b0e840e"
+              "9fb94914c74a4495b0c0"
             ]
           },
           "fields": {
             "VARIABLE": [
               "d1",
-              "57278aefa14f407c85ea"
+              "5256ce062aba4b66a0d7"
             ]
           },
           "shadow": false,
           "topLevel": false
         },
-        "0496f473211f48c29b2e": {
+        "b48216686fa449f78ef3": {
           "opcode": "data_variable",
           "next": null,
-          "parent": "a98b90b8f16f4365a8fa",
+          "parent": "08df53c69f6249689706",
           "inputs": {},
           "fields": {
             "VARIABLE": [
               "Input",
-              "fe1ce404b02744ba853d"
+              "5b0158b2fcdd4303af43"
             ]
           },
           "shadow": false,
           "topLevel": false
         },
-        "a98b90b8f16f4365a8fa": {
+        "08df53c69f6249689706": {
           "opcode": "operator_letter_of",
           "next": null,
-          "parent": "fbdc02b6a99e4f5fb6bd",
+          "parent": "cb3c9602fae6455cb0f5",
           "inputs": {
             "LETTER": [
               1,
@@ -241,50 +304,50 @@
             ],
             "STRING": [
               2,
-              "0496f473211f48c29b2e"
+              "b48216686fa449f78ef3"
             ]
           },
           "fields": {},
           "shadow": false,
           "topLevel": false
         },
-        "fbdc02b6a99e4f5fb6bd": {
+        "cb3c9602fae6455cb0f5": {
           "opcode": "data_setvariableto",
-          "next": "bc4b311f885648c1a0f6",
-          "parent": "dc6f440453d949378b13",
+          "next": "131f1acacae14065afef",
+          "parent": "991bc0bc60814f069b5c",
           "inputs": {
             "VALUE": [
               2,
-              "a98b90b8f16f4365a8fa"
+              "08df53c69f6249689706"
             ]
           },
           "fields": {
             "VARIABLE": [
               "d2",
-              "f539bf3c08a041fe8b59"
+              "28bdb02e55dc45a99f1c"
             ]
           },
           "shadow": false,
           "topLevel": false
         },
-        "81da4f332b49497cae4b": {
+        "e22c2a6cd0c74c9a88d1": {
           "opcode": "data_variable",
           "next": null,
-          "parent": "89510682409e4988a1d9",
+          "parent": "dd2c4d55284c4898b09e",
           "inputs": {},
           "fields": {
             "VARIABLE": [
               "Input",
-              "fe1ce404b02744ba853d"
+              "5b0158b2fcdd4303af43"
             ]
           },
           "shadow": false,
           "topLevel": false
         },
-        "89510682409e4988a1d9": {
+        "dd2c4d55284c4898b09e": {
           "opcode": "operator_letter_of",
           "next": null,
-          "parent": "bc4b311f885648c1a0f6",
+          "parent": "131f1acacae14065afef",
           "inputs": {
             "LETTER": [
               1,
@@ -295,50 +358,50 @@
             ],
             "STRING": [
               2,
-              "81da4f332b49497cae4b"
+              "e22c2a6cd0c74c9a88d1"
             ]
           },
           "fields": {},
           "shadow": false,
           "topLevel": false
         },
-        "bc4b311f885648c1a0f6": {
+        "131f1acacae14065afef": {
           "opcode": "data_setvariableto",
-          "next": "08045afc4d3043838cb3",
-          "parent": "fbdc02b6a99e4f5fb6bd",
+          "next": "6823c8b1aadc4d0ebcce",
+          "parent": "cb3c9602fae6455cb0f5",
           "inputs": {
             "VALUE": [
               2,
-              "89510682409e4988a1d9"
+              "dd2c4d55284c4898b09e"
             ]
           },
           "fields": {
             "VARIABLE": [
               "d3",
-              "f3334404341c4ef1a407"
+              "53f77ac6c8024bb1a11d"
             ]
           },
           "shadow": false,
           "topLevel": false
         },
-        "1ca295cd9ed84e138112": {
+        "bb3ef233a2ad402aa550": {
           "opcode": "data_variable",
           "next": null,
-          "parent": "430e15384fb04b0e8bcb",
+          "parent": "4fc0bf50c2ee4088b3f1",
           "inputs": {},
           "fields": {
             "VARIABLE": [
               "Input",
-              "fe1ce404b02744ba853d"
+              "5b0158b2fcdd4303af43"
             ]
           },
           "shadow": false,
           "topLevel": false
         },
-        "430e15384fb04b0e8bcb": {
+        "4fc0bf50c2ee4088b3f1": {
           "opcode": "operator_letter_of",
           "next": null,
-          "parent": "08045afc4d3043838cb3",
+          "parent": "6823c8b1aadc4d0ebcce",
           "inputs": {
             "LETTER": [
               1,
@@ -349,27 +412,876 @@
             ],
             "STRING": [
               2,
-              "1ca295cd9ed84e138112"
+              "bb3ef233a2ad402aa550"
             ]
           },
           "fields": {},
           "shadow": false,
           "topLevel": false
         },
-        "08045afc4d3043838cb3": {
+        "6823c8b1aadc4d0ebcce": {
           "opcode": "data_setvariableto",
-          "next": null,
-          "parent": "bc4b311f885648c1a0f6",
+          "next": "0b5ae090d00c4569be88",
+          "parent": "131f1acacae14065afef",
           "inputs": {
             "VALUE": [
               2,
-              "430e15384fb04b0e8bcb"
+              "4fc0bf50c2ee4088b3f1"
             ]
           },
           "fields": {
             "VARIABLE": [
               "d4",
-              "9765243b6b81489dbaed"
+              "f2d56b5dfb3645629800"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "0b5ae090d00c4569be88": {
+          "opcode": "data_setvariableto",
+          "next": "42654b0d0d724fdaa3c0",
+          "parent": "6823c8b1aadc4d0ebcce",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "p1",
+              "4fa46bc2d60c45efa05b"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "42654b0d0d724fdaa3c0": {
+          "opcode": "data_setvariableto",
+          "next": "72b51d1663674cd2ba13",
+          "parent": "0b5ae090d00c4569be88",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "p2",
+              "c388a1c4c2e34d519f78"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "72b51d1663674cd2ba13": {
+          "opcode": "data_setvariableto",
+          "next": "f2ea474f15bf421e9571",
+          "parent": "42654b0d0d724fdaa3c0",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "p3",
+              "8d6c8c5d7fce469eb8e7"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "d16e2c86b8eb4742b863": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "6aa4bd0504e345e3ad61",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d1",
+              "5256ce062aba4b66a0d7"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "0ad08f29a97248eeaccc": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "6aa4bd0504e345e3ad61",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d2",
+              "28bdb02e55dc45a99f1c"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "6aa4bd0504e345e3ad61": {
+          "opcode": "operator_add",
+          "next": null,
+          "parent": "364bb042f37b44d481e5",
+          "inputs": {
+            "NUM1": [
+              2,
+              "d16e2c86b8eb4742b863"
+            ],
+            "NUM2": [
+              2,
+              "0ad08f29a97248eeaccc"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "e408cb74ca194c449d89": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "364bb042f37b44d481e5",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d4",
+              "f2d56b5dfb3645629800"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "364bb042f37b44d481e5": {
+          "opcode": "operator_add",
+          "next": null,
+          "parent": "99b9a5b6222a4375a8eb",
+          "inputs": {
+            "NUM1": [
+              2,
+              "6aa4bd0504e345e3ad61"
+            ],
+            "NUM2": [
+              2,
+              "e408cb74ca194c449d89"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "99b9a5b6222a4375a8eb": {
+          "opcode": "operator_mod",
+          "next": null,
+          "parent": "2ad910762c2c454f8e04",
+          "inputs": {
+            "NUM1": [
+              2,
+              "364bb042f37b44d481e5"
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "2"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "2ad910762c2c454f8e04": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "f2ea474f15bf421e9571",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "99b9a5b6222a4375a8eb"
+            ],
+            "OPERAND2": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ea0d40f360204ffbab0b": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "f2ea474f15bf421e9571",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "p1",
+              "4fa46bc2d60c45efa05b"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "c2e416979faa4043822b": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "f2ea474f15bf421e9571",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "p1",
+              "4fa46bc2d60c45efa05b"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "f2ea474f15bf421e9571": {
+          "opcode": "control_if_else",
+          "next": "4d57418871a245b09cc5",
+          "parent": "72b51d1663674cd2ba13",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "2ad910762c2c454f8e04"
+            ],
+            "SUBSTACK": [
+              2,
+              "ea0d40f360204ffbab0b"
+            ],
+            "SUBSTACK2": [
+              2,
+              "c2e416979faa4043822b"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "0cfc66ce3a424c46b626": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "a738d78d66c5481c9768",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d1",
+              "5256ce062aba4b66a0d7"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "a0eec55429cb4c0a9dd4": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "a738d78d66c5481c9768",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d3",
+              "53f77ac6c8024bb1a11d"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "a738d78d66c5481c9768": {
+          "opcode": "operator_add",
+          "next": null,
+          "parent": "3864bbab7a2247c1b36d",
+          "inputs": {
+            "NUM1": [
+              2,
+              "0cfc66ce3a424c46b626"
+            ],
+            "NUM2": [
+              2,
+              "a0eec55429cb4c0a9dd4"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "5ecf22d606c44e81ae19": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "3864bbab7a2247c1b36d",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d4",
+              "f2d56b5dfb3645629800"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "3864bbab7a2247c1b36d": {
+          "opcode": "operator_add",
+          "next": null,
+          "parent": "6a8184f599384b209744",
+          "inputs": {
+            "NUM1": [
+              2,
+              "a738d78d66c5481c9768"
+            ],
+            "NUM2": [
+              2,
+              "5ecf22d606c44e81ae19"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "6a8184f599384b209744": {
+          "opcode": "operator_mod",
+          "next": null,
+          "parent": "de2e4b111bf04ae3918d",
+          "inputs": {
+            "NUM1": [
+              2,
+              "3864bbab7a2247c1b36d"
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "2"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "de2e4b111bf04ae3918d": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "4d57418871a245b09cc5",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "6a8184f599384b209744"
+            ],
+            "OPERAND2": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "16e75aae899f4ba2b151": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "4d57418871a245b09cc5",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "p2",
+              "c388a1c4c2e34d519f78"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "136a7758fa2641e5924e": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "4d57418871a245b09cc5",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "p2",
+              "c388a1c4c2e34d519f78"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "4d57418871a245b09cc5": {
+          "opcode": "control_if_else",
+          "next": "683b8b582264473ba6b6",
+          "parent": "f2ea474f15bf421e9571",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "de2e4b111bf04ae3918d"
+            ],
+            "SUBSTACK": [
+              2,
+              "16e75aae899f4ba2b151"
+            ],
+            "SUBSTACK2": [
+              2,
+              "136a7758fa2641e5924e"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "0d77e41bab4b42569825": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "c9aa182a329a42fab7cd",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d2",
+              "28bdb02e55dc45a99f1c"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "cf83edc678434d2087db": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "c9aa182a329a42fab7cd",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d4",
+              "f2d56b5dfb3645629800"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "c9aa182a329a42fab7cd": {
+          "opcode": "operator_add",
+          "next": null,
+          "parent": "7b620317948e415c9276",
+          "inputs": {
+            "NUM1": [
+              2,
+              "0d77e41bab4b42569825"
+            ],
+            "NUM2": [
+              2,
+              "cf83edc678434d2087db"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "aaf106417f6b4d36a066": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "7b620317948e415c9276",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d4",
+              "f2d56b5dfb3645629800"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "7b620317948e415c9276": {
+          "opcode": "operator_add",
+          "next": null,
+          "parent": "52081de93be34b2b8857",
+          "inputs": {
+            "NUM1": [
+              2,
+              "c9aa182a329a42fab7cd"
+            ],
+            "NUM2": [
+              2,
+              "aaf106417f6b4d36a066"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "52081de93be34b2b8857": {
+          "opcode": "operator_mod",
+          "next": null,
+          "parent": "b63cb44ee5c441b6af4e",
+          "inputs": {
+            "NUM1": [
+              2,
+              "7b620317948e415c9276"
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "2"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "b63cb44ee5c441b6af4e": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "683b8b582264473ba6b6",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "52081de93be34b2b8857"
+            ],
+            "OPERAND2": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "9d9b9c8607654a0dbf14": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "683b8b582264473ba6b6",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "p3",
+              "8d6c8c5d7fce469eb8e7"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "449e922f91434fe49195": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "683b8b582264473ba6b6",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "p3",
+              "8d6c8c5d7fce469eb8e7"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "683b8b582264473ba6b6": {
+          "opcode": "control_if_else",
+          "next": "fea7d7dbdf5f444d9925",
+          "parent": "4d57418871a245b09cc5",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "b63cb44ee5c441b6af4e"
+            ],
+            "SUBSTACK": [
+              2,
+              "9d9b9c8607654a0dbf14"
+            ],
+            "SUBSTACK2": [
+              2,
+              "449e922f91434fe49195"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "6af1e37f15c3463abfe1": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "e3499fca40074fa1a5a2",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "p1",
+              "4fa46bc2d60c45efa05b"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "b120b07dddb749dc93c0": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "63c4b0b85b9c422fa3fb",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "p2",
+              "c388a1c4c2e34d519f78"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "2b0d04f8203e41bfaa55": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "d0b36d861d1e4c96a427",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d1",
+              "5256ce062aba4b66a0d7"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "84b3d833dd56401e81d7": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "82e101dd85344477a78e",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "p3",
+              "8d6c8c5d7fce469eb8e7"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "c998e00925344193ba0b": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "6a38dd4f8cca4a4e9446",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d2",
+              "28bdb02e55dc45a99f1c"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "cc0028fcfa6b434b8c35": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "031ccfb575094e739f79",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d3",
+              "53f77ac6c8024bb1a11d"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "e66670d529384ce3841c": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "031ccfb575094e739f79",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "d4",
+              "f2d56b5dfb3645629800"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "031ccfb575094e739f79": {
+          "opcode": "operator_join",
+          "next": null,
+          "parent": "6a38dd4f8cca4a4e9446",
+          "inputs": {
+            "STRING1": [
+              2,
+              "cc0028fcfa6b434b8c35"
+            ],
+            "STRING2": [
+              2,
+              "e66670d529384ce3841c"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "6a38dd4f8cca4a4e9446": {
+          "opcode": "operator_join",
+          "next": null,
+          "parent": "82e101dd85344477a78e",
+          "inputs": {
+            "STRING1": [
+              2,
+              "c998e00925344193ba0b"
+            ],
+            "STRING2": [
+              2,
+              "031ccfb575094e739f79"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "82e101dd85344477a78e": {
+          "opcode": "operator_join",
+          "next": null,
+          "parent": "d0b36d861d1e4c96a427",
+          "inputs": {
+            "STRING1": [
+              2,
+              "84b3d833dd56401e81d7"
+            ],
+            "STRING2": [
+              2,
+              "6a38dd4f8cca4a4e9446"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "d0b36d861d1e4c96a427": {
+          "opcode": "operator_join",
+          "next": null,
+          "parent": "63c4b0b85b9c422fa3fb",
+          "inputs": {
+            "STRING1": [
+              2,
+              "2b0d04f8203e41bfaa55"
+            ],
+            "STRING2": [
+              2,
+              "82e101dd85344477a78e"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "63c4b0b85b9c422fa3fb": {
+          "opcode": "operator_join",
+          "next": null,
+          "parent": "e3499fca40074fa1a5a2",
+          "inputs": {
+            "STRING1": [
+              2,
+              "b120b07dddb749dc93c0"
+            ],
+            "STRING2": [
+              2,
+              "d0b36d861d1e4c96a427"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "e3499fca40074fa1a5a2": {
+          "opcode": "operator_join",
+          "next": null,
+          "parent": "fea7d7dbdf5f444d9925",
+          "inputs": {
+            "STRING1": [
+              2,
+              "6af1e37f15c3463abfe1"
+            ],
+            "STRING2": [
+              2,
+              "63c4b0b85b9c422fa3fb"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "fea7d7dbdf5f444d9925": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "683b8b582264473ba6b6",
+          "inputs": {
+            "VALUE": [
+              2,
+              "e3499fca40074fa1a5a2"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Output",
+              "d62b5f61e8f04d90901a"
             ]
           },
           "shadow": false,
@@ -402,7 +1314,7 @@
   ],
   "monitors": [
     {
-      "id": "57278aefa14f407c85ea",
+      "id": "5256ce062aba4b66a0d7",
       "mode": "default",
       "opcode": "data_variable",
       "params": {
@@ -420,7 +1332,7 @@
       "isDiscrete": true
     },
     {
-      "id": "f539bf3c08a041fe8b59",
+      "id": "28bdb02e55dc45a99f1c",
       "mode": "default",
       "opcode": "data_variable",
       "params": {
@@ -438,7 +1350,7 @@
       "isDiscrete": true
     },
     {
-      "id": "f3334404341c4ef1a407",
+      "id": "53f77ac6c8024bb1a11d",
       "mode": "default",
       "opcode": "data_variable",
       "params": {
@@ -456,7 +1368,7 @@
       "isDiscrete": true
     },
     {
-      "id": "9765243b6b81489dbaed",
+      "id": "f2d56b5dfb3645629800",
       "mode": "default",
       "opcode": "data_variable",
       "params": {
@@ -474,7 +1386,61 @@
       "isDiscrete": true
     },
     {
-      "id": "fe1ce404b02744ba853d",
+      "id": "4fa46bc2d60c45efa05b",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "p1"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 25,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "c388a1c4c2e34d519f78",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "p2"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 30,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "8d6c8c5d7fce469eb8e7",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "p3"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 35,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "5b0158b2fcdd4303af43",
       "mode": "default",
       "opcode": "data_variable",
       "params": {
@@ -485,7 +1451,25 @@
       "width": 0,
       "height": 0,
       "x": 5,
-      "y": 25,
+      "y": 40,
+      "visible": true,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "d62b5f61e8f04d90901a",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "Output"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 45,
       "visible": true,
       "sliderMin": 0,
       "sliderMax": 100,
