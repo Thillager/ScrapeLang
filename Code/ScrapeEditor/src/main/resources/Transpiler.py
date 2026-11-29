@@ -3081,8 +3081,12 @@ def build_project(ast: dict, asset_mgr: AssetManager) -> dict:
                                   else target_name)
                 shown_variables.add((monitor_sprite, stmt["name"]))
 
+    # Abstand zwischen zwei sichtbaren Variablenmonitoren (in Scratch-Einheiten).
+    # Scratch-Monitore sind ca. 26-30px hoch; 36px gibt genug Luft dazwischen.
+    MONITOR_SPACING = 36
+
     monitors = []
-    monitor_index = 0
+    visible_monitor_count = 0  # Zaehlt nur sichtbare Monitore fuer die y-Position
     for target in targets:
         sprite_name = None if target.get("isStage") else target.get("name")
         for variable_id, entry in target.get("variables", {}).items():
@@ -3090,6 +3094,7 @@ def build_project(ast: dict, asset_mgr: AssetManager) -> dict:
                 continue
             variable_name = str(entry[0])
             monitor_sprite = sprite_name
+            is_visible = (monitor_sprite, variable_name) in shown_variables
             monitor = {
                 "id": variable_id,
                 "mode": "default",
@@ -3100,16 +3105,19 @@ def build_project(ast: dict, asset_mgr: AssetManager) -> dict:
                 "width": 0,
                 "height": 0,
                 "x": 5,
-                "y": monitor_index * 30 if (monitor_sprite, variable_name) in shown_variables else 0,
-                "visible": (monitor_sprite, variable_name) in shown_variables,
+                # y-Position nur fuer sichtbare Monitore berechnen;
+                # unsichtbare Monitore landen bei 0 (spielt keine Rolle,
+                # da sie nicht angezeigt werden).
+                "y": visible_monitor_count * MONITOR_SPACING if is_visible else 0,
+                "visible": is_visible,
                 "sliderMin": 0,
                 "sliderMax": 100,
                 "isDiscrete": True,
             }
             monitors.append(monitor)
 
-            if monitor["visible"]:
-                monitor_index += 1
+            if is_visible:
+                visible_monitor_count += 1
 
     extensions = list(ast.get("extensions", []))
     _EXT_PREFIXES = {
@@ -3324,6 +3332,30 @@ APP_PROFILES = {
                 "/usr/local/bin/turbowarp-desktop",
                 str(Path.home()/".local/bin/turbowarp-desktop"),
                 "/snap/bin/turbowarp-desktop",
+                # Flatpak (Standard-Installation und benutzerspezifisch)
+                "/var/lib/flatpak/exports/bin/org.turbowarp.TurboWarp",
+                str(Path.home()/".local/share/flatpak/exports/bin/org.turbowarp.TurboWarp"),
+            ],
+            "kill": "turbowarp-desktop",
+            "launch": lambda exe, f: (
+    			[
+        			"flatpak",
+        			"run",
+        			"--file-forwarding",
+        			"org.turbowarp.TurboWarp",
+        			"@@",
+        			f,
+        			"@@"
+    			]
+    			if "flatpak" in exe
+    			else [exe, f]
+			),
+        },
+        "Linux-deb": {
+            "candidates": [
+                "/usr/bin/turbowarp-desktop",
+                "/usr/local/bin/turbowarp-desktop",
+                str(Path.home()/".local/bin/turbowarp-desktop"),
             ],
             "kill": "turbowarp-desktop",
             "launch": lambda exe, f: [exe, f],
@@ -3633,10 +3665,13 @@ def _find_scratch_store_exe() -> str | None:
         if hits: return hits[0]
     return None
 
-def launch_app(sb3_path: str, app: str, replace: bool):
+def launch_app(sb3_path: str, app: str, replace: bool, linux_deb: bool = False):
     sb3_abs = str(Path(sb3_path).resolve())
     system  = platform.system()
-    sys_key = {"Windows":"Windows","Darwin":"Darwin"}.get(system, "Linux")
+    if system == "Linux" and app == "turbowarp" and linux_deb:
+        sys_key = "Linux-deb"
+    else:
+        sys_key = {"Windows":"Windows","Darwin":"Darwin"}.get(system, "Linux")
     profile     = APP_PROFILES[app]
     sys_profile = profile[sys_key]
     label       = profile["label"]
@@ -3789,7 +3824,7 @@ def compile_once(source: str, base_dir: Path, outfile: str,
         return False
 
 
-def watch_mode(src_path: Path, outfile: str, app_mode: tuple | None):
+def watch_mode(src_path: Path, outfile: str, app_mode: tuple | None, linux_deb: bool = False):
     print(f"  Watch-Modus aktiv – beobachte: {src_path}")
     print("   Ctrl+C zum Beenden\n")
     last_mtime = None; first_run = True
@@ -3814,7 +3849,7 @@ def watch_mode(src_path: Path, outfile: str, app_mode: tuple | None):
                 app, mode = app_mode
                 label = APP_PROFILES[app]["label"]
                 print(f"── [5] {label} ───────────────────────────")
-                launch_app(outfile, app=app, replace=(mode=="replace"))
+                launch_app(outfile, app=app, replace=(mode=="replace"), linux_deb=linux_deb)
             print("\n   Warte auf Änderungen...")
         time.sleep(0.5)
 
@@ -3834,6 +3869,8 @@ OPTIONEN:
   --watch                   Bei Dateiänderung neu kompilieren
   --turbowarp-new           TurboWarp nach erfolgreicher Kompilierung starten
   --turbowarp-replace       Laufende TurboWarp-Instanz ersetzen
+  --turbowarp-desktop-deb   TurboWarp starten (Linux .deb-Installation, kein Flatpak)
+  --turbowarp-desktop-deb-replace  Laufende Instanz ersetzen (.deb, kein Flatpak)
   --scratch-new             Scratch Desktop nach erfolgreicher Kompilierung starten
   --scratch-replace         Laufende Scratch-Instanz ersetzen
   --help                    Diese Hilfe anzeigen
@@ -4017,6 +4054,7 @@ def main():
     cli_infile = None
     cli_outfile = None
     cli_watch = None
+    cli_linux_deb = False
     i = 0
     while i < len(filtered):
         a = filtered[i]
@@ -4026,6 +4064,10 @@ def main():
             app_mode = ("turbowarp", "new"); i += 1
         elif a == "--turbowarp-replace":
             app_mode = ("turbowarp", "replace"); i += 1
+        elif a == "--turbowarp-desktop-deb":
+            app_mode = ("turbowarp", "new"); cli_linux_deb = True; i += 1
+        elif a == "--turbowarp-desktop-deb-replace":
+            app_mode = ("turbowarp", "replace"); cli_linux_deb = True; i += 1
         elif a == "--scratch-new":
             app_mode = ("scratch", "new"); i += 1
         elif a == "--scratch-replace":
@@ -4063,7 +4105,7 @@ def main():
     outfile_path.parent.mkdir(parents=True, exist_ok=True)
     if watch:
         try:
-            watch_mode(infile, str(outfile_path), app_mode)
+            watch_mode(infile, str(outfile_path), app_mode, linux_deb=cli_linux_deb)
         except KeyboardInterrupt:
             print("\n  Watch-Modus beendet.")
         return
@@ -4080,7 +4122,7 @@ def main():
         app, mode = app_mode
         label = APP_PROFILES[app]["label"]
         print(f"── [5] {label} ───────────────────────────")
-        launch_app(str(outfile_path), app=app, replace=(mode == "replace"))
+        launch_app(str(outfile_path), app=app, replace=(mode == "replace"), linux_deb=cli_linux_deb)
 
     print("\n── Fertig! ─────────────────────────────────")
     if not app_mode:
