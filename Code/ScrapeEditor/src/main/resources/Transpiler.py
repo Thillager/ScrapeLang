@@ -2105,30 +2105,39 @@ class BlockGenerator:
 
     def _attach_comment(self, block_id: str, text: str):
         cur = block_id
-        bx, by = 0, 0
+        top_x, top_y = 0, 0
         depth = 0
+        
+        # Nach oben wandern, um den Startblock (topLevel) und die Tiefe zu finden
         for _ in range(200):
             blk = self.blocks.get(cur, {})
             if blk.get("topLevel"):
-                bx = blk.get("x", 0) + 300
-                by = blk.get("y", 0) + depth * 60 - 40
+                top_x = blk.get("x", 0)
+                top_y = blk.get("y", 0)
                 break
             parent = blk.get("parent")
             if not parent:
                 break
             cur = parent
             depth += 1
+            
+        # X noch weiter nach rechts geschoben (480), Y bleibt bei Faktor 115
+        bx = top_x + 600  
+        by = top_y + (depth * 115)  
+        
         cid = new_id()
         self.comments[cid] = {
             "blockId": block_id,
-            "x": bx, "y": by,
-            "width": max(350, len(text) * 12),
+            "x": bx, 
+            "y": by,
+            "width": 280,
             "height": 100,
             "minimized": False,
             "text": text,
         }
         if block_id in self.blocks:
             self.blocks[block_id]["comment"] = cid
+            
 
     def _iv(self, node):
         if node["type"] == "Num":
