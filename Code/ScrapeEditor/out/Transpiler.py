@@ -3337,15 +3337,10 @@ APP_PROFILES = {
                 str(Path.home()/".local/share/flatpak/exports/bin/org.turbowarp.TurboWarp"),
             ],
             "kill": "turbowarp-desktop",
-            "launch": lambda exe, f: (
+			"launch": lambda exe, f: (
     			[
-        			"flatpak",
-        			"run",
-        			"--file-forwarding",
-        			"org.turbowarp.TurboWarp",
-        			"@@",
-        			f,
-        			"@@"
+        			"flatpak", "run", "--file-forwarding",
+        			"org.turbowarp.TurboWarp", "@@", f, "@@"
     			]
     			if "flatpak" in exe
     			else [exe, f]
@@ -3684,9 +3679,30 @@ def launch_app(sb3_path: str, app: str, replace: bool, linux_deb: bool = False):
         print(f"    Beende laufende {label}-Instanzen...")
         if system == "Windows":
             for pname in ["TurboWarp Desktop.exe","TurboWarp.exe","turbowarp-desktop.exe","turbowarpdesktop.exe"]:
-                subprocess.run(["taskkill","/F","/IM",pname], capture_output=True, timeout=8)
-        else:
-            subprocess.run(["pkill","-f",kill], capture_output=True)
+                subprocess.run(
+                    ["taskkill", "/F", "/IM", pname],
+                    capture_output=True,
+                    timeout=8
+                    )
+
+        elif system == "Linux" and app == "turbowarp" and not linux_deb:
+            # Flatpak: TurboWarp gezielt über die App-ID beenden.
+            try:
+                subprocess.run(
+                    ["flatpak", "kill", "org.turbowarp.TurboWarp"],
+                    capture_output=True,
+                    timeout=10
+                    )
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+
+            else:
+            # Andere Linux-Installationen: exakten Prozessnamen verwenden.
+                subprocess.run(
+                    ["pkill", "-x", kill],
+                    capture_output=True
+                    )
+
         time.sleep(0.8)
     mode = "Ersetze" if replace else "Starte neue"
     if system == "Windows" and app == "scratch":

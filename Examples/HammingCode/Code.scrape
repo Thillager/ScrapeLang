@@ -8,18 +8,18 @@ public Sprite Mouse {
 	public shown var Input = 0;
 	public shown var Output = 0;
 
-	onFlagClicked {
+	onSpriteClicked {
 		askAndWait("Welcher Bit?");
 		Input = answer;
 
-		d1 = Input.letter(1);
-		d2 = Input.letter(2);
-		d3 = Input.letter(3);
-		d4 = Input.letter(4);
+		var d1 = Input.letter(1);
+		var d2 = Input.letter(2);
+		var d3 = Input.letter(3);
+		var d4 = Input.letter(4);
 
-		p1 = 0;
-		p2 = 0;
-		p3 = 0;
+		var p1 = 0;
+		var p2 = 0;
+		var p3 = 0;
 
 		if ((d1 + d2 + d4) % 2 == 0) {
 			p1 = 0;
@@ -41,5 +41,71 @@ public Sprite Mouse {
 		
 
 		Output = join(p1, join(p2, join(d1, join(p3, join(d2, join(d3, d4))))));
+	}
+}
+
+public Sprite Cat {
+	addCostume("Cat-a");
+
+	public shown var Input = 0;
+	public shown var Output = 0;
+
+	onSpriteClicked {
+		askAndWait("Codierter Bit: ");
+		Input = answer;
+		
+		var d1 = Input.letter(3);
+		var d2 = Input.letter(5);
+		var d3 = Input.letter(6);
+		var d4 = Input.letter(7);
+		var p1 = Input.letter(1);
+		var p2 = Input.letter(2);
+		var p3 = Input.letter(4);
+
+		var check1 = 0;
+		if ((p3 + d2 + d3 + d4) % 2 == 0) {
+			check1 = 0;
+		} else {
+			check1 = 1;
+		}
+		
+		var check2 = 0;
+		if ((p2 + d1 + d3 + d4) % 2 == 0) {
+			check2 = 0;
+		} else {
+			check2 = 1;
+		}
+		
+		var check3 = 0;
+		if ((p1 + d1 + d2 + d4) % 2 == 0) {
+			check3 = 0;
+		} else {
+			check3 = 1;
+		}
+
+		var syndrom = (check1 * 4) + (check2 * 2) + (check3 * 1);
+
+		// Fehlerkorrektur für die Datenbits (Positionen 3, 5, 6, 7)
+		if (syndrom == 3) {
+			if (d1 == 0) { d1 = 1; } else { d1 = 0; }
+		}
+		if (syndrom == 5) {
+			if (d2 == 0) { d2 = 1; } else { d2 = 0; }
+		}
+		if (syndrom == 6) {
+			if (d3 == 0) { d3 = 1; } else { d3 = 0; }
+		}
+		if (syndrom == 7) {
+			if (d4 == 0) { d4 = 1; } else { d4 = 0; }
+		}
+
+		// Decodiertes Ergebnis zusammensetzen und ausgeben
+		Output = join(d1, join(d2, join(d3, d4)));
+		
+		if (syndrom == 0) {
+			say(join("Kein Fehler. Decodiert: ", Output));
+		} else {
+			say(join(join("Fehler an Position ", syndrom), join(". Korrigiert: ", Output)));
+		}
 	}
 }

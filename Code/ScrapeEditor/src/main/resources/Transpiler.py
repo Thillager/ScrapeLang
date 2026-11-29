@@ -1405,6 +1405,31 @@ class Parser:
         k, v, ln = self.peek()
         self._statement_start = self._token()
         if v == "extensionBlock": return self.parse_raw_extension_statement()
+        # Erlaubt: [public|private] [shown|hidden] var <name> [= <expr>];
+        # überall im Sprite-Body UND in Event-Handlern / Blöcken.
+        if v in ("public", "private", "shown", "hidden"):
+            scope = None; display = None
+            while self.peek()[1] in ("public", "private", "shown", "hidden"):
+                mod_tok = self._token(); mod = self.consume()
+                if mod in ("public", "private"):
+                    scope = scope or mod
+                else:
+                    display = display or mod
+            if self.peek()[1] == "var":
+                scope = scope or "private"
+                display = display or "hidden"
+                decl = self.parse_var_decl()
+                decl["scope"] = scope
+                decl["display"] = display
+                return decl
+            # Kein 'var' gefolgt → Fehler melden
+            bad = self._token()
+            mods = " ".join(filter(None, [scope, display]))
+            self.collector.add(bad.line,
+                f"Nach '{mods}' wurde 'var' erwartet; gefunden wurde {bad.value!r}.",
+                "Beispiel: public hidden var punkte = 0;",
+                column=bad.column, code="P008b")
+            raise SyntaxError("__collected__")
         if v == "var":          return self.parse_var_decl()
         if k == "IDENT":
             if self.peek(1)[1] == ".":
@@ -2128,8 +2153,17 @@ class BlockGenerator:
 
     def _var_id(self, n):
         # Public variables use one project-wide Scratch ID on every target.
-        # Private declarations remain local to their owning sprite.
-        if self._var_scope.get(n) != "private" and n in self.public_variables:
+        # Private declarations remain local to their owning sprite and get a
+        # separate entry keyed as "__private__<name>" so a private "score" and
+        # a public "score" never share the same ID or dict slot.
+        if self._var_scope.get(n) == "private":
+            private_key = f"__private__{n}"
+            if private_key not in self.variables:
+                self.variables[private_key] = new_id()
+            # Also expose via the plain name so VARIABLE fields still resolve.
+            self.variables[n] = self.variables[private_key]
+            return self.variables[private_key]
+        if n in self.public_variables:
             self.variables[n] = self.public_variables[n]
             return self.public_variables[n]
         if n not in self.variables:
@@ -2994,8 +3028,21 @@ def build_project(ast: dict, asset_mgr: AssetManager) -> dict:
         all_broadcasts.update(bcast)
 
         sprite_vars = {}
-        for var_name, vid in variables.items():
-            scope = var_scope.get(var_name, "public")
+        # 'variables' may contain both "name" and "__private__name" entries that
+        # share the same ID.  Iterate over unique IDs to avoid double-registering.
+        seen_ids: set[str] = set()
+        for raw_key, vid in variables.items():
+            if vid in seen_ids:
+                continue
+            seen_ids.add(vid)
+            # Recover the real variable name from the key.
+            if raw_key.startswith("__private__"):
+                var_name = raw_key[len("__private__"):]
+                # Treat as private regardless of var_scope entry.
+                scope = "private"
+            else:
+                var_name = raw_key
+                scope = var_scope.get(var_name, "public")
             if scope == "private":
                 sprite_vars[vid] = [var_name, 0]
                 print(f"    var '{var_name}': private (Sprite-lokal)")
@@ -3038,21 +3085,24 @@ def build_project(ast: dict, asset_mgr: AssetManager) -> dict:
             stage_target.setdefault("variables", {})[vid] = [name, 0]
 
         for target in targets:
+            # Baue ein Set der lokalen privaten IDs für dieses Target auf.
+            local_private_ids: set[str] = set(
+                (target.get("variables") or {}).keys()
+            )
             for block in target.get("blocks", {}).values():
                 field = (block.get("fields") or {}).get("VARIABLE")
                 if not isinstance(field, list) or not field:
                     continue
                 name = field[0]
                 if name in canonical_public:
-                    # Ein explizit private deklariertes gleichnamiges Sprite-
-                    # Variable darf nicht auf die globale ID umgebogen werden.
-                    # Solche Deklarationen sind in target['variables'] lokal
-                    # vorhanden; ihre ID wird daher beibehalten.
+                    # Private Variablen haben eine sprite-lokale ID, die in
+                    # target['variables'] steht. Nur diese dürfen NICHT auf die
+                    # globale ID umgebogen werden.
                     current_id = field[1] if len(field) > 1 else None
                     is_local_private = (
                         not target.get("isStage")
-                        and current_id in (target.get("variables") or {})
-                        and (target["variables"][current_id][0] == name)
+                        and current_id is not None
+                        and current_id in local_private_ids
                     )
                     if not is_local_private:
                         field[1] = canonical_public[name]
@@ -3068,18 +3118,29 @@ def build_project(ast: dict, asset_mgr: AssetManager) -> dict:
     # Position anlegen. showVar()/hideVar() und die entsprechenden
     # Deklarations-Modifier steuern anschließend weiterhin dessen Sichtbarkeit.
     shown_variables: set[tuple[str | None, str]] = set()
+
+    def _collect_shown_vars(stmts, is_stage_node: bool, target_name: str | None):
+        """Rekursiv alle VarDecl mit display='shown' in einem Statement-Baum finden."""
+        for stmt in stmts:
+            if not isinstance(stmt, dict):
+                continue
+            if stmt.get("type") == "VarDecl" and stmt.get("display", "hidden") == "shown":
+                monitor_sprite = (None if is_stage_node or stmt.get("scope") != "private"
+                                  else target_name)
+                shown_variables.add((monitor_sprite, stmt["name"]))
+            # Rekursiv in alle bekannten Kinder-Listen absteigen
+            for key in ("body", "then", "else"):
+                child = stmt.get(key)
+                if isinstance(child, list):
+                    _collect_shown_vars(child, is_stage_node, target_name)
+
     for target_node in ast.get("targets", []):
         is_stage_node = target_node.get("type") == "Stage"
         target_name = None if is_stage_node else target_node.get("name")
         for script in target_node.get("scripts", []):
-            for stmt in script.get("body", []):
-                if stmt.get("type") != "VarDecl" or stmt.get("display", "hidden") != "shown":
-                    continue
-                # Globale/public Variablen gehören auf die Stage; private
-                # Sprite-Variablen behalten den Namen ihres Sprites.
-                monitor_sprite = (None if is_stage_node or stmt.get("scope") != "private"
-                                  else target_name)
-                shown_variables.add((monitor_sprite, stmt["name"]))
+            _collect_shown_vars(script.get("body", []), is_stage_node, target_name)
+        for cdef in target_node.get("customDefs", []):
+            _collect_shown_vars(cdef.get("body", []), is_stage_node, target_name)
 
     # Abstand zwischen zwei sichtbaren Variablenmonitoren (in Scratch-Einheiten).
     # Scratch-Monitore sind ca. 26-30px hoch; 36px gibt genug Luft dazwischen.
@@ -3337,15 +3398,10 @@ APP_PROFILES = {
                 str(Path.home()/".local/share/flatpak/exports/bin/org.turbowarp.TurboWarp"),
             ],
             "kill": "turbowarp-desktop",
-            "launch": lambda exe, f: (
+			"launch": lambda exe, f: (
     			[
-        			"flatpak",
-        			"run",
-        			"--file-forwarding",
-        			"org.turbowarp.TurboWarp",
-        			"@@",
-        			f,
-        			"@@"
+        			"flatpak", "run", "--file-forwarding",
+        			"org.turbowarp.TurboWarp", "@@", f, "@@"
     			]
     			if "flatpak" in exe
     			else [exe, f]
@@ -3435,24 +3491,58 @@ end tell
         return None
 
 def _get_window_geometry_linux(process_name: str) -> dict | None:
+    # Suche-Kandidaten: Original-Name, Flatpak-App-ID und häufige TurboWarp-Varianten
+    search_names = [process_name]
+    pname_lower = process_name.lower()
+    if "turbowarp" in pname_lower:
+        search_names += ["TurboWarp", "org.turbowarp.TurboWarp", "turbowarp"]
+    # 1. Versuch: xdotool (X11 / XWayland)
     try:
-        find = subprocess.run(["xdotool","search","--name",process_name], capture_output=True, text=True, timeout=4)
-        wids = find.stdout.strip().split()
-        if not wids:
-            find2 = subprocess.run(["xdotool","search","--class",process_name], capture_output=True, text=True, timeout=4)
-            wids = find2.stdout.strip().split()
-        if not wids: return None
-        wid = wids[0]
-        geo = subprocess.run(["xdotool","getwindowgeometry","--shell",wid], capture_output=True, text=True, timeout=4)
-        vals = {}
-        for line in geo.stdout.strip().split("\n"):
-            if "=" in line:
-                k, v = line.split("=", 1); vals[k.strip()] = v.strip()
-        x=int(vals.get("X",0)); y=int(vals.get("Y",0)); w=int(vals.get("WIDTH",0)); h=int(vals.get("HEIGHT",0))
-        if w < 200 or h < 200: return None
-        return {"x": x, "y": y, "w": w, "h": h, "maximized": False}
+        wids: list[str] = []
+        for sname in search_names:
+            for flag in ("--name", "--class", "--classname"):
+                r = subprocess.run(
+                    ["xdotool", "search", flag, sname],
+                    capture_output=True, text=True, timeout=4
+                )
+                candidates = [w for w in r.stdout.strip().split() if w]
+                if candidates:
+                    wids = candidates
+                    break
+            if wids:
+                break
+        if wids:
+            wid = wids[0]
+            geo = subprocess.run(
+                ["xdotool", "getwindowgeometry", "--shell", wid],
+                capture_output=True, text=True, timeout=4
+            )
+            vals: dict[str, str] = {}
+            for line in geo.stdout.strip().split("\n"):
+                if "=" in line:
+                    k, v = line.split("=", 1)
+                    vals[k.strip()] = v.strip()
+            x = int(vals.get("X", 0)); y = int(vals.get("Y", 0))
+            w = int(vals.get("WIDTH", 0)); h = int(vals.get("HEIGHT", 0))
+            if w >= 200 and h >= 200:
+                return {"x": x, "y": y, "w": w, "h": h, "maximized": False}
     except Exception:
-        return None
+        pass
+    # 2. Fallback: wmctrl (funktioniert auch unter manchen Wayland-Setups via XWayland)
+    try:
+        r = subprocess.run(["wmctrl", "-lG"], capture_output=True, text=True, timeout=4)
+        for sname in search_names:
+            sname_low = sname.lower()
+            for line in r.stdout.splitlines():
+                if sname_low in line.lower():
+                    parts = line.split()
+                    if len(parts) >= 7:
+                        x, y, w, h = int(parts[2]), int(parts[3]), int(parts[4]), int(parts[5])
+                        if w >= 200 and h >= 200:
+                            return {"x": x, "y": y, "w": w, "h": h, "maximized": False}
+    except Exception:
+        pass
+    return None
 
 def save_window_state(app: str, process_name: str):
     system = platform.system(); geo = None
@@ -3475,28 +3565,44 @@ def restore_window_state(app: str, process_name: str):
     states = _load_win_states(); geo = states.get(app)
     if not geo: return
     def _restore():
-        system = platform.system(); pname = process_name.replace(".exe","")
-        MAX_WAIT = 15; POLL = 0.4
+        system = platform.system()
+        pname = process_name.replace(".exe", "")
+        MAX_WAIT = 20; POLL = 0.5
         print(f"    Warte auf Fenster von {pname}...")
-        deadline = time.time() + MAX_WAIT; hwnd = None
+        deadline = time.time() + MAX_WAIT
+        window_found = False
         while time.time() < deadline:
-            hwnd = _get_hwnd_windows(pname) if system == "Windows" else True
-            if hwnd: break
-            time.sleep(POLL)
-        if not hwnd:
-            print(f"    Fenster von {pname} nicht gefunden – Position nicht wiederhergestellt"); return
-        load_deadline = time.time() + 2.0
-        while time.time() < load_deadline:
             if system == "Windows":
-                if _get_window_geometry_windows(pname) is not None: break
-            time.sleep(0.05)
+                if _get_hwnd_windows(pname):
+                    window_found = True; break
+            elif system == "Darwin":
+                if _get_window_geometry_macos(APP_PROFILES[app]["label"]) is not None:
+                    window_found = True; break
+            else:  # Linux
+                if _get_window_geometry_linux(pname) is not None:
+                    window_found = True; break
+            time.sleep(POLL)
+        if not window_found:
+            print(f"    Fenster von {pname} nicht gefunden – Position nicht wiederhergestellt")
+            return
+        # Kurz warten bis das Fenster vollständig geladen ist
+        load_deadline = time.time() + 2.5
+        while time.time() < load_deadline:
+            geo_now = None
+            if system == "Windows":
+                geo_now = _get_window_geometry_windows(pname)
+            elif system == "Darwin":
+                geo_now = _get_window_geometry_macos(APP_PROFILES[app]["label"])
+            else:
+                geo_now = _get_window_geometry_linux(pname)
+            if geo_now is not None:
+                break
+            time.sleep(0.1)
         tol = 12; success = False
-        for attempt in range(5):
-            if system == "Windows": ok = _apply_geometry_windows(pname, geo)
-            elif system == "Darwin": ok = _apply_geometry_macos(APP_PROFILES[app]["label"], geo)
-            else: ok = _apply_geometry_linux(pname, geo)
+        for attempt in range(6):
             time.sleep(0.8)
             if system == "Windows":
+                ok = _apply_geometry_windows(pname, geo)
                 actual = _get_window_geometry_windows(pname)
                 if actual is None: continue
                 if geo.get("maximized"):
@@ -3507,11 +3613,15 @@ def restore_window_state(app: str, process_name: str):
                     print(f"    Versuch {attempt+1}: ist ({actual['x']},{actual['y']} {actual['w']}×{actual['h']}) soll ({geo['x']},{geo['y']} {geo['w']}×{geo['h']})")
                     if dx<=tol and dy<=tol and dw<=tol and dh<=tol: success = True; break
                     time.sleep(0.5)
-            else:
+            elif system == "Darwin":
+                ok = _apply_geometry_macos(APP_PROFILES[app]["label"], geo)
+                success = ok; break
+            else:  # Linux
+                ok = _apply_geometry_linux(pname, geo)
                 success = ok; break
         pos = "maximiert" if geo.get("maximized") else f"{geo['x']},{geo['y']} {geo['w']}×{geo['h']}"
         if success: print(f"    Fensterposition wiederhergestellt ({pos})")
-        else: print(f"    Fenster springt zurück — Electron überschreibt Position")
+        else: print(f"    Fenster springt zurück — Electron/Wayland überschreibt Position")
     t = threading.Thread(target=_restore, daemon=True); t.start()
 
 def _run_ps(script: str, timeout: int = 8) -> str:
@@ -3619,19 +3729,47 @@ def _apply_geometry_macos(app_name: str, geo: dict) -> bool:
 
 def _apply_geometry_linux(pname: str, geo: dict) -> bool:
     x, y, w, h = geo["x"], geo["y"], geo["w"], geo["h"]
+    # Suche-Kandidaten analog zu _get_window_geometry_linux
+    search_names = [pname]
+    pname_lower = pname.lower()
+    if "turbowarp" in pname_lower:
+        search_names += ["TurboWarp", "org.turbowarp.TurboWarp", "turbowarp"]
+    # 1. Versuch: xdotool
     try:
-        find = subprocess.run(["xdotool","search","--name",pname], capture_output=True, text=True, timeout=4)
-        wids = find.stdout.strip().split()
-        if not wids:
-            find2 = subprocess.run(["xdotool","search","--class",pname], capture_output=True, text=True, timeout=4)
-            wids = find2.stdout.strip().split()
-        if not wids: return False
-        wid = wids[0]
-        subprocess.run(["xdotool","windowmove",wid,str(x),str(y)], capture_output=True, timeout=4)
-        subprocess.run(["xdotool","windowsize",wid,str(w),str(h)], capture_output=True, timeout=4)
-        return True
+        wids: list[str] = []
+        for sname in search_names:
+            for flag in ("--name", "--class", "--classname"):
+                r = subprocess.run(
+                    ["xdotool", "search", flag, sname],
+                    capture_output=True, text=True, timeout=4
+                )
+                candidates = [w for w in r.stdout.strip().split() if w]
+                if candidates:
+                    wids = candidates
+                    break
+            if wids:
+                break
+        if wids:
+            wid = wids[0]
+            subprocess.run(["xdotool", "windowmove", wid, str(x), str(y)],
+                           capture_output=True, timeout=4)
+            subprocess.run(["xdotool", "windowsize", wid, str(w), str(h)],
+                           capture_output=True, timeout=4)
+            return True
     except Exception:
-        return False
+        pass
+    # 2. Fallback: wmctrl
+    try:
+        for sname in search_names:
+            r = subprocess.run(
+                ["wmctrl", "-r", sname, "-e", f"0,{x},{y},{w},{h}"],
+                capture_output=True, timeout=4
+            )
+            if r.returncode == 0:
+                return True
+    except Exception:
+        pass
+    return False
 
 def _get_running_pname(candidates: list[str]) -> str | None:
     if platform.system() != "Windows": return None
@@ -3684,9 +3822,30 @@ def launch_app(sb3_path: str, app: str, replace: bool, linux_deb: bool = False):
         print(f"    Beende laufende {label}-Instanzen...")
         if system == "Windows":
             for pname in ["TurboWarp Desktop.exe","TurboWarp.exe","turbowarp-desktop.exe","turbowarpdesktop.exe"]:
-                subprocess.run(["taskkill","/F","/IM",pname], capture_output=True, timeout=8)
+                subprocess.run(
+                    ["taskkill", "/F", "/IM", pname],
+                    capture_output=True,
+                    timeout=8
+                    )
+
+        elif system == "Linux" and app == "turbowarp" and not linux_deb:
+            # Flatpak: TurboWarp gezielt über die App-ID beenden.
+            try:
+                subprocess.run(
+                    ["flatpak", "kill", "org.turbowarp.TurboWarp"],
+                    capture_output=True,
+                    timeout=10
+                    )
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+
         else:
-            subprocess.run(["pkill","-f",kill], capture_output=True)
+            # Andere Linux-Installationen: exakten Prozessnamen verwenden.
+            subprocess.run(
+                ["pkill", "-x", kill],
+                capture_output=True
+                )
+
         time.sleep(0.8)
     mode = "Ersetze" if replace else "Starte neue"
     if system == "Windows" and app == "scratch":
