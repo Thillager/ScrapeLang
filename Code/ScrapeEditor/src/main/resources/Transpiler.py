@@ -2107,7 +2107,7 @@ class BlockGenerator:
         cur = block_id
         top_x, top_y = 0, 0
         depth = 0
-        
+
         # Nach oben wandern, um den Startblock (topLevel) und die Tiefe zu finden
         for _ in range(200):
             blk = self.blocks.get(cur, {})
@@ -2120,15 +2120,21 @@ class BlockGenerator:
                 break
             cur = parent
             depth += 1
-            
-        # X noch weiter nach rechts geschoben (480), Y bleibt bei Faktor 115
-        bx = top_x + 600  
-        by = top_y + (depth * 115)  
-        
+
+        # Kommentar direkt rechts vom Block: X = Stack-X + Blockbreite + kleiner Abstand,
+        # Y = Stack-Y + Tiefe * Blockhöhe, damit der Kommentar auf Höhe des Blocks liegt.
+        # Scratch-Blöcke sind ca. 160 px breit und 48 px hoch (Scratch-Einheiten).
+        BLOCK_WIDTH  = 160  # px – typische Breite eines Scratch-Blocks
+        BLOCK_HEIGHT =  48  # px – typische Höhe eines Scratch-Blocks
+        MARGIN       =  16  # px – Abstand zwischen Block und Kommentar
+
+        bx = top_x + BLOCK_WIDTH + MARGIN
+        by = top_y + depth * BLOCK_HEIGHT
+
         cid = new_id()
         self.comments[cid] = {
             "blockId": block_id,
-            "x": bx, 
+            "x": bx,
             "y": by,
             "width": 280,
             "height": 100,
@@ -3499,7 +3505,70 @@ end tell
     except Exception:
         return None
 
-def _get_window_geometry_linux(process_name: str) -> dict | None:
+def _xdotool_geo_from_wid(wid: str) -> dict | None:
+    """Liest Geometrie eines Fensters per xdotool Window-ID aus."""
+    try:
+        geo = subprocess.run(
+            ["xdotool", "getwindowgeometry", "--shell", wid],
+            capture_output=True, text=True, timeout=4
+        )
+        vals: dict[str, str] = {}
+        for line in geo.stdout.strip().split("\n"):
+            if "=" in line:
+                k, v = line.split("=", 1)
+                vals[k.strip()] = v.strip()
+        x = int(vals.get("X", 0)); y = int(vals.get("Y", 0))
+        w = int(vals.get("WIDTH", 0)); h = int(vals.get("HEIGHT", 0))
+        if w >= 200 and h >= 200:
+            return {"x": x, "y": y, "w": w, "h": h, "maximized": False, "_wid": wid}
+    except Exception:
+        pass
+    return None
+
+def _xdotool_wids_for_pid(pid: int) -> list[str]:
+    """Gibt alle xdotool Window-IDs zurück, die zur gegebenen PID gehören.
+    Electron startet child-Prozesse; deshalb werden alle Kinder der PID
+    ebenfalls einbezogen (--pid sucht in xdotool nur den exakten Prozess,
+    daher iterieren wir über die Prozessgruppe manuell).
+    """
+    try:
+        # Alle PIDs der Prozessgruppe einsammeln (PID selbst + children)
+        pids: set[int] = {pid}
+        try:
+            r = subprocess.run(
+                ["ps", "--ppid", str(pid), "-o", "pid="],
+                capture_output=True, text=True, timeout=3
+            )
+            for p in r.stdout.strip().split():
+                try: pids.add(int(p))
+                except ValueError: pass
+        except Exception:
+            pass
+        wids: list[str] = []
+        for p in pids:
+            r = subprocess.run(
+                ["xdotool", "search", "--pid", str(p)],
+                capture_output=True, text=True, timeout=4
+            )
+            for w in r.stdout.strip().split():
+                if w and w not in wids:
+                    wids.append(w)
+        return wids
+    except Exception:
+        return []
+
+def _get_window_geometry_linux(process_name: str, pid: int | None = None) -> dict | None:
+    # 0. Wenn PID bekannt: direkt per PID suchen (zuverlässiger als Namenssuche)
+    if pid is not None:
+        try:
+            wids = _xdotool_wids_for_pid(pid)
+            for wid in wids:
+                result = _xdotool_geo_from_wid(wid)
+                if result:
+                    return result
+        except Exception:
+            pass
+
     # Suche-Kandidaten: Original-Name, Flatpak-App-ID und häufige TurboWarp-Varianten
     search_names = [process_name]
     pname_lower = process_name.lower()
@@ -3521,20 +3590,9 @@ def _get_window_geometry_linux(process_name: str) -> dict | None:
             if wids:
                 break
         if wids:
-            wid = wids[0]
-            geo = subprocess.run(
-                ["xdotool", "getwindowgeometry", "--shell", wid],
-                capture_output=True, text=True, timeout=4
-            )
-            vals: dict[str, str] = {}
-            for line in geo.stdout.strip().split("\n"):
-                if "=" in line:
-                    k, v = line.split("=", 1)
-                    vals[k.strip()] = v.strip()
-            x = int(vals.get("X", 0)); y = int(vals.get("Y", 0))
-            w = int(vals.get("WIDTH", 0)); h = int(vals.get("HEIGHT", 0))
-            if w >= 200 and h >= 200:
-                return {"x": x, "y": y, "w": w, "h": h, "maximized": False}
+            result = _xdotool_geo_from_wid(wids[0])
+            if result:
+                return result
     except Exception:
         pass
     # 2. Fallback: wmctrl (funktioniert auch unter manchen Wayland-Setups via XWayland)
@@ -3569,13 +3627,14 @@ def save_window_state(app: str, process_name: str):
     else:
         print(f"  ℹ  Fensterposition konnte nicht ausgelesen werden")
 
-def restore_window_state(app: str, process_name: str):
+def restore_window_state(app: str, process_name: str, proc=None):
     import threading
     states = _load_win_states(); geo = states.get(app)
     if not geo: return
     def _restore():
         system = platform.system()
         pname = process_name.replace(".exe", "")
+        pid = proc.pid if proc is not None else None
         MAX_WAIT = 20; POLL = 0.5
         print(f"    Warte auf Fenster von {pname}...")
         deadline = time.time() + MAX_WAIT
@@ -3587,8 +3646,8 @@ def restore_window_state(app: str, process_name: str):
             elif system == "Darwin":
                 if _get_window_geometry_macos(APP_PROFILES[app]["label"]) is not None:
                     window_found = True; break
-            else:  # Linux
-                if _get_window_geometry_linux(pname) is not None:
+            else:  # Linux – PID-basierte Suche bevorzugen
+                if _get_window_geometry_linux(pname, pid=pid) is not None:
                     window_found = True; break
             time.sleep(POLL)
         if not window_found:
@@ -3603,7 +3662,7 @@ def restore_window_state(app: str, process_name: str):
             elif system == "Darwin":
                 geo_now = _get_window_geometry_macos(APP_PROFILES[app]["label"])
             else:
-                geo_now = _get_window_geometry_linux(pname)
+                geo_now = _get_window_geometry_linux(pname, pid=pid)
             if geo_now is not None:
                 break
             time.sleep(0.1)
@@ -3626,7 +3685,7 @@ def restore_window_state(app: str, process_name: str):
                 ok = _apply_geometry_macos(APP_PROFILES[app]["label"], geo)
                 success = ok; break
             else:  # Linux
-                ok = _apply_geometry_linux(pname, geo)
+                ok = _apply_geometry_linux(pname, geo, pid=pid)
                 success = ok; break
         pos = "maximiert" if geo.get("maximized") else f"{geo['x']},{geo['y']} {geo['w']}×{geo['h']}"
         if success: print(f"    Fensterposition wiederhergestellt ({pos})")
@@ -3736,8 +3795,23 @@ def _apply_geometry_macos(app_name: str, geo: dict) -> bool:
     except Exception:
         return False
 
-def _apply_geometry_linux(pname: str, geo: dict) -> bool:
+def _apply_geometry_linux(pname: str, geo: dict, pid: int | None = None) -> bool:
     x, y, w, h = geo["x"], geo["y"], geo["w"], geo["h"]
+
+    # 0. Wenn PID bekannt: Window-ID direkt per PID ermitteln
+    if pid is not None:
+        try:
+            wids = _xdotool_wids_for_pid(pid)
+            if wids:
+                wid = wids[0]
+                subprocess.run(["xdotool", "windowmove", wid, str(x), str(y)],
+                               capture_output=True, timeout=4)
+                subprocess.run(["xdotool", "windowsize", wid, str(w), str(h)],
+                               capture_output=True, timeout=4)
+                return True
+        except Exception:
+            pass
+
     # Suche-Kandidaten analog zu _get_window_geometry_linux
     search_names = [pname]
     pname_lower = pname.lower()
@@ -3892,10 +3966,21 @@ def launch_app(sb3_path: str, app: str, replace: bool, linux_deb: bool = False):
         return
     print(f"    {mode} {label}-Instanz: {Path(sb3_abs).name}")
     cmd = sys_profile["launch"](exe, sb3_abs)
-    subprocess.Popen(cmd)
+    if system == "Linux":
+        # Electron/GTK-Apps fluten stderr mit dbus-, Fontconfig- und MESA-Meldungen.
+        # stderr=DEVNULL unterdrückt diese; die Fehlermeldungen sind harmlos.
+        env = os.environ.copy()
+        # Verhindert "Failed to connect to the bus"-Spam von libdbus
+        env.setdefault("DBUS_SESSION_BUS_ADDRESS", "")
+        # Unterdrückt "Failed to load module canberra-gtk3-module"
+        env["GTK_MODULES"] = ""
+        env["GTK3_MODULES"] = ""
+        proc = subprocess.Popen(cmd, stderr=subprocess.DEVNULL, env=env)
+    else:
+        proc = subprocess.Popen(cmd)
     if replace:
         exe_name = Path(exe).name
-        restore_window_state(app, exe_name)
+        restore_window_state(app, exe_name, proc if system == "Linux" else None)
 
 
 # ═══════════════════════════════════════════════════════
