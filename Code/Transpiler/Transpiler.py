@@ -3480,218 +3480,6 @@ def _save_win_states(states: dict):
     except Exception:
         pass
 
-def _get_window_geometry_windows(process_name: str) -> dict | None:
-    result = _windows_find_window(process_name)
-    return result[2] if result else None
-
-def _get_window_geometry_macos(app_name: str) -> dict | None:
-    script = f"""
-tell application "System Events"
-    set p to first process whose displayed name contains "{app_name}"
-    set w to first window of p
-    set b to bounds of w
-    return (item 1 of b) & "," & (item 2 of b) & "," & ((item 3 of b) - (item 1 of b)) & "," & ((item 4 of b) - (item 2 of b))
-end tell
-"""
-    try:
-        result = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=6)
-        line = result.stdout.strip()
-        if not line: return None
-        parts = [p.strip() for p in line.split(",")]
-        if len(parts) < 4: return None
-        x, y, w, h = int(parts[0]), int(parts[1]), int(parts[2]), int(parts[3])
-        if w < 200 or h < 200: return None
-        return {"x": x, "y": y, "w": w, "h": h, "maximized": False}
-    except Exception:
-        return None
-
-def _xdotool_geo_from_wid(wid: str) -> dict | None:
-    """Liest Geometrie eines Fensters per xdotool Window-ID aus."""
-    try:
-        geo = subprocess.run(
-            ["xdotool", "getwindowgeometry", "--shell", wid],
-            capture_output=True, text=True, timeout=4
-        )
-        vals: dict[str, str] = {}
-        for line in geo.stdout.strip().split("\n"):
-            if "=" in line:
-                k, v = line.split("=", 1)
-                vals[k.strip()] = v.strip()
-        x = int(vals.get("X", 0)); y = int(vals.get("Y", 0))
-        w = int(vals.get("WIDTH", 0)); h = int(vals.get("HEIGHT", 0))
-        if w >= 200 and h >= 200:
-            return {"x": x, "y": y, "w": w, "h": h, "maximized": False, "_wid": wid}
-    except Exception:
-        pass
-    return None
-
-def _xdotool_wids_for_pid(pid: int) -> list[str]:
-    """Gibt alle xdotool Window-IDs zurück, die zur gegebenen PID gehören.
-    Electron startet child-Prozesse; deshalb werden alle Kinder der PID
-    ebenfalls einbezogen (--pid sucht in xdotool nur den exakten Prozess,
-    daher iterieren wir über die Prozessgruppe manuell).
-    """
-    try:
-        # Alle PIDs der Prozessgruppe einsammeln (PID selbst + children)
-        pids: set[int] = {pid}
-        try:
-            r = subprocess.run(
-                ["ps", "--ppid", str(pid), "-o", "pid="],
-                capture_output=True, text=True, timeout=3
-            )
-            for p in r.stdout.strip().split():
-                try: pids.add(int(p))
-                except ValueError: pass
-        except Exception:
-            pass
-        wids: list[str] = []
-        for p in pids:
-            r = subprocess.run(
-                ["xdotool", "search", "--pid", str(p)],
-                capture_output=True, text=True, timeout=4
-            )
-            for w in r.stdout.strip().split():
-                if w and w not in wids:
-                    wids.append(w)
-        return wids
-    except Exception:
-        return []
-
-def _get_window_geometry_linux(process_name: str, pid: int | None = None) -> dict | None:
-    # 0. Wenn PID bekannt: direkt per PID suchen (zuverlässiger als Namenssuche)
-    if pid is not None:
-        try:
-            wids = _xdotool_wids_for_pid(pid)
-            for wid in wids:
-                result = _xdotool_geo_from_wid(wid)
-                if result:
-                    return result
-        except Exception:
-            pass
-
-    # Suche-Kandidaten: Original-Name, Flatpak-App-ID und häufige TurboWarp-Varianten
-    search_names = [process_name]
-    pname_lower = process_name.lower()
-    if "turbowarp" in pname_lower:
-        search_names += ["TurboWarp", "org.turbowarp.TurboWarp", "turbowarp"]
-    # 1. Versuch: xdotool (X11 / XWayland)
-    try:
-        wids: list[str] = []
-        for sname in search_names:
-            for flag in ("--name", "--class", "--classname"):
-                r = subprocess.run(
-                    ["xdotool", "search", flag, sname],
-                    capture_output=True, text=True, timeout=4
-                )
-                candidates = [w for w in r.stdout.strip().split() if w]
-                if candidates:
-                    wids = candidates
-                    break
-            if wids:
-                break
-        if wids:
-            result = _xdotool_geo_from_wid(wids[0])
-            if result:
-                return result
-    except Exception:
-        pass
-    # 2. Fallback: wmctrl (funktioniert auch unter manchen Wayland-Setups via XWayland)
-    try:
-        r = subprocess.run(["wmctrl", "-lG"], capture_output=True, text=True, timeout=4)
-        for sname in search_names:
-            sname_low = sname.lower()
-            for line in r.stdout.splitlines():
-                if sname_low in line.lower():
-                    parts = line.split()
-                    if len(parts) >= 7:
-                        x, y, w, h = int(parts[2]), int(parts[3]), int(parts[4]), int(parts[5])
-                        if w >= 200 and h >= 200:
-                            return {"x": x, "y": y, "w": w, "h": h, "maximized": False}
-    except Exception:
-        pass
-    return None
-
-def save_window_state(app: str, process_name: str):
-    system = platform.system(); geo = None
-    if system == "Windows":
-        geo = _get_window_geometry_windows(process_name)
-    elif system == "Darwin":
-        label = APP_PROFILES[app]["label"]
-        geo = _get_window_geometry_macos(label)
-    else:
-        geo = _get_window_geometry_linux(process_name)
-    if geo:
-        states = _load_win_states(); states[app] = geo; _save_win_states(states)
-        pos = "maximiert" if geo.get("maximized") else f"{geo['x']},{geo['y']}  {geo['w']}×{geo['h']}"
-        print(f"    Fensterposition gespeichert ({pos})")
-    else:
-        print(f"  ℹ  Fensterposition konnte nicht ausgelesen werden")
-
-def restore_window_state(app: str, process_name: str, proc=None):
-    import threading
-    states = _load_win_states(); geo = states.get(app)
-    if not geo: return
-    def _restore():
-        system = platform.system()
-        pname = process_name.replace(".exe", "")
-        pid = proc.pid if proc is not None else None
-        MAX_WAIT = 20; POLL = 0.5
-        print(f"    Warte auf Fenster von {pname}...")
-        deadline = time.time() + MAX_WAIT
-        window_found = False
-        while time.time() < deadline:
-            if system == "Windows":
-                if _get_hwnd_windows(pname):
-                    window_found = True; break
-            elif system == "Darwin":
-                if _get_window_geometry_macos(APP_PROFILES[app]["label"]) is not None:
-                    window_found = True; break
-            else:  # Linux – PID-basierte Suche bevorzugen
-                if _get_window_geometry_linux(pname, pid=pid) is not None:
-                    window_found = True; break
-            time.sleep(POLL)
-        if not window_found:
-            print(f"    Fenster von {pname} nicht gefunden – Position nicht wiederhergestellt")
-            return
-        # Kurz warten bis das Fenster vollständig geladen ist
-        load_deadline = time.time() + 2.5
-        while time.time() < load_deadline:
-            geo_now = None
-            if system == "Windows":
-                geo_now = _get_window_geometry_windows(pname)
-            elif system == "Darwin":
-                geo_now = _get_window_geometry_macos(APP_PROFILES[app]["label"])
-            else:
-                geo_now = _get_window_geometry_linux(pname, pid=pid)
-            if geo_now is not None:
-                break
-            time.sleep(0.1)
-        tol = 12; success = False
-        for attempt in range(6):
-            time.sleep(0.8)
-            if system == "Windows":
-                ok = _apply_geometry_windows(pname, geo)
-                actual = _get_window_geometry_windows(pname)
-                if actual is None: continue
-                if geo.get("maximized"):
-                    if actual.get("maximized"): success = True; break
-                else:
-                    dx=abs(actual["x"]-geo["x"]); dy=abs(actual["y"]-geo["y"])
-                    dw=abs(actual["w"]-geo["w"]); dh=abs(actual["h"]-geo["h"])
-                    print(f"    Versuch {attempt+1}: ist ({actual['x']},{actual['y']} {actual['w']}×{actual['h']}) soll ({geo['x']},{geo['y']} {geo['w']}×{geo['h']})")
-                    if dx<=tol and dy<=tol and dw<=tol and dh<=tol: success = True; break
-                    time.sleep(0.5)
-            elif system == "Darwin":
-                ok = _apply_geometry_macos(APP_PROFILES[app]["label"], geo)
-                success = ok; break
-            else:  # Linux
-                ok = _apply_geometry_linux(pname, geo, pid=pid)
-                success = ok; break
-        pos = "maximiert" if geo.get("maximized") else f"{geo['x']},{geo['y']} {geo['w']}×{geo['h']}"
-        if success: print(f"    Fensterposition wiederhergestellt ({pos})")
-        else: print(f"    Fenster springt zurück — Electron/Wayland überschreibt Position")
-    t = threading.Thread(target=_restore, daemon=True); t.start()
-
 def _run_ps(script: str, timeout: int = 8) -> str:
     try:
         result = subprocess.run(
@@ -3795,64 +3583,374 @@ def _apply_geometry_macos(app_name: str, geo: dict) -> bool:
     except Exception:
         return False
 
-def _apply_geometry_linux(pname: str, geo: dict, pid: int | None = None) -> bool:
-    x, y, w, h = geo["x"], geo["y"], geo["w"], geo["h"]
 
-    # 0. Wenn PID bekannt: Window-ID direkt per PID ermitteln
-    if pid is not None:
+def _get_window_geometry_windows(process_name: str) -> dict | None:
+    result = _windows_find_window(process_name)
+    return result[2] if result else None
+
+def _get_window_geometry_macos(app_name: str) -> dict | None:
+    script = f"""
+tell application "System Events"
+    set p to first process whose displayed name contains "{app_name}"
+    set w to first window of p
+    set b to bounds of w
+    return (item 1 of b) & "," & (item 2 of b) & "," & ((item 3 of b) - (item 1 of b)) & "," & ((item 4 of b) - (item 2 of b))
+end tell
+"""
+    try:
+        result = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=6)
+        line = result.stdout.strip()
+        if not line: return None
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) < 4: return None
+        x, y, w, h = int(parts[0]), int(parts[1]), int(parts[2]), int(parts[3])
+        if w < 200 or h < 200: return None
+        return {"x": x, "y": y, "w": w, "h": h, "maximized": False}
+    except Exception:
+        return None
+
+def _xdotool_geo_from_wid(wid: str) -> dict | None:
+    """Liest Geometrie eines Fensters per xdotool Window-ID aus."""
+    try:
+        geo = subprocess.run(
+            ["xdotool", "getwindowgeometry", "--shell", wid],
+            capture_output=True, text=True, timeout=4
+        )
+        vals: dict[str, str] = {}
+        for line in geo.stdout.strip().split("\n"):
+            if "=" in line:
+                k, v = line.split("=", 1)
+                vals[k.strip()] = v.strip()
+        x = int(vals.get("X", 0)); y = int(vals.get("Y", 0))
+        w = int(vals.get("WIDTH", 0)); h = int(vals.get("HEIGHT", 0))
+        if w >= 200 and h >= 200:
+            return {"x": x, "y": y, "w": w, "h": h, "maximized": False, "_wid": wid}
+    except Exception:
+        pass
+    return None
+
+def _xwininfo_frame_geo(wid: str) -> dict | None:
+    """Liest die äußere Fensterrahmen-Geometrie unter X11.
+
+    xdotool liefert hier die Client-Geometrie (ohne Titelleiste/Rahmen).
+    Für Speichern und Wiederherstellen verwenden wir deshalb explizit
+    xwininfo -frame, damit dieselbe Koordinatenbasis verwendet wird.
+    """
+    try:
+        r = subprocess.run(
+            ["xwininfo", "-frame", "-id", str(wid)],
+            capture_output=True, text=True, timeout=4
+        )
+        if r.returncode != 0:
+            return None
+        vals = {}
+        for line in r.stdout.splitlines():
+            m = re.search(r"Absolute upper-left [XY]:\s*(-?\d+)", line)
+            if m:
+                vals["x" if " X:" in line else "y"] = int(m.group(1))
+            m = re.search(r"^\s*Width:\s*(\d+)", line)
+            if m:
+                vals["w"] = int(m.group(1))
+            m = re.search(r"^\s*Height:\s*(\d+)", line)
+            if m:
+                vals["h"] = int(m.group(1))
+        if all(k in vals for k in ("x", "y", "w", "h")) and vals["w"] >= 200 and vals["h"] >= 200:
+            return {**vals, "maximized": False, "_wid": str(wid)}
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        pass
+    return None
+
+
+def _linux_turbowarp_windows() -> list[dict]:
+    """Liest sichtbare TurboWarp-Fenster unter X11 via EWMH/wmctrl.
+
+    wmctrl -lG liefert Fensterrahmen-Koordinaten. Dieselbe Schnittstelle
+    wird deshalb auch zum Verschieben/Größenändern verwendet.
+    """
+    try:
+        r = subprocess.run(
+            ["wmctrl", "-lxG"], capture_output=True, text=True, timeout=4
+        )
+        if r.returncode != 0:
+            return []
+        found = []
+        for line in r.stdout.splitlines():
+            parts = line.split(None, 8)
+            if len(parts) < 8:
+                continue
+            wid, desktop = parts[0], parts[1]
+            try:
+                x, y, w, h = map(int, parts[2:6])
+            except ValueError:
+                continue
+            # wmctrl -lxG: ID, Desktop, X, Y, Breite, Höhe,
+            # WM_CLASS, Hostname, Fenstertitel. Die WM_CLASS steht
+            # damit an Index 6 (nicht 7); Index 7 ist der Hostname.
+            wm_class = parts[6] if len(parts) >= 7 else ""
+            title = parts[8] if len(parts) >= 9 else ""
+            # Ausschließlich die WM_CLASS der Desktop-App verwenden.
+            # Ein Browser-Tab/Fenster mit dem Titel "TurboWarp" (z.B. Firefox)
+            # darf niemals als TurboWarp-Desktop-Fenster gelten.
+            class_id = wm_class.casefold()
+            if ("turbowarp-desktop" not in class_id
+                    and "org.turbowarp.turbowarp" not in class_id):
+                continue
+            if w < 200 or h < 200:
+                continue
+            found.append({
+                "wid": wid,
+                "x": x, "y": y, "w": w, "h": h,
+                "maximized": False,
+                "wm_class": wm_class,
+                "title": title,
+            })
+        return found
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+
+
+def _linux_active_window_id() -> str | None:
+    try:
+        r = subprocess.run(
+            ["xdotool", "getactivewindow"], capture_output=True,
+            text=True, timeout=2
+        )
+        wid = r.stdout.strip()
+        return wid if r.returncode == 0 and wid else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def _get_window_geometry_linux(process_name: str, pid: int | None = None) -> dict | None:
+    """Liest die Geometrie des aktiven TurboWarp-Fensters, sonst des größten.
+
+    Nicht einfach das erste xdotool-Suchergebnis verwenden: Das kann ein
+    unsichtbares Electron-Hilfsfenster oder ein anderes Fenster sein.
+    """
+    windows = _linux_turbowarp_windows()
+    # Kein Titelfallback: Browserfenster können ebenfalls "TurboWarp" heißen.
+    # Ohne passende Desktop-WM_CLASS lieber keine Position speichern als die falsche.
+    if not windows:
+        return None
+
+    active = _linux_active_window_id()
+    chosen = next((win for win in windows if win["wid"].lower() == str(active).lower()), None)
+    if chosen is None:
+        # Größtes plausibles Hauptfenster statt willkürlich wids[0].
+        chosen = max(windows, key=lambda win: win["w"] * win["h"])
+    # Rahmenkoordinaten verwenden, nicht die von wmctrl/xdotool gemeldete
+    # Client-Position. So stimmen Speichern und Wiederherstellen überein.
+    frame_geo = _xwininfo_frame_geo(chosen["wid"])
+    if frame_geo:
+        frame_geo["wid"] = chosen["wid"]
+        return frame_geo
+    # Fallback für Systeme ohne xwininfo; die Verifikation bleibt dann
+    # bewusst tolerant, statt eine falsche Messbasis als Fehler zu werten.
+    return {k: chosen[k] for k in ("x", "y", "w", "h", "maximized", "wid") if k in chosen}
+
+
+def _linux_window_ids() -> set[str]:
+    return {win["wid"].lower() for win in _linux_turbowarp_windows()}
+
+
+def _linux_wait_flatpak_stopped(app_id: str, timeout: float = 15.0) -> bool:
+    """Wartet, bis Flatpak die App nicht mehr als laufend meldet."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
         try:
-            wids = _xdotool_wids_for_pid(pid)
-            if wids:
-                wid = wids[0]
-                subprocess.run(["xdotool", "windowmove", wid, str(x), str(y)],
-                               capture_output=True, timeout=4)
-                subprocess.run(["xdotool", "windowsize", wid, str(w), str(h)],
-                               capture_output=True, timeout=4)
-                return True
-        except Exception:
-            pass
-
-    # Suche-Kandidaten analog zu _get_window_geometry_linux
-    search_names = [pname]
-    pname_lower = pname.lower()
-    if "turbowarp" in pname_lower:
-        search_names += ["TurboWarp", "org.turbowarp.TurboWarp", "turbowarp"]
-    # 1. Versuch: xdotool
-    try:
-        wids: list[str] = []
-        for sname in search_names:
-            for flag in ("--name", "--class", "--classname"):
-                r = subprocess.run(
-                    ["xdotool", "search", flag, sname],
-                    capture_output=True, text=True, timeout=4
-                )
-                candidates = [w for w in r.stdout.strip().split() if w]
-                if candidates:
-                    wids = candidates
-                    break
-            if wids:
-                break
-        if wids:
-            wid = wids[0]
-            subprocess.run(["xdotool", "windowmove", wid, str(x), str(y)],
-                           capture_output=True, timeout=4)
-            subprocess.run(["xdotool", "windowsize", wid, str(w), str(h)],
-                           capture_output=True, timeout=4)
-            return True
-    except Exception:
-        pass
-    # 2. Fallback: wmctrl
-    try:
-        for sname in search_names:
             r = subprocess.run(
-                ["wmctrl", "-r", sname, "-e", f"0,{x},{y},{w},{h}"],
-                capture_output=True, timeout=4
+                ["flatpak", "ps", "--columns=application"],
+                capture_output=True, text=True, timeout=4
             )
-            if r.returncode == 0:
+            running = any(line.strip() == app_id for line in r.stdout.splitlines())
+            if r.returncode == 0 and not running:
                 return True
-    except Exception:
-        pass
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        time.sleep(0.25)
     return False
+
+
+def _linux_kill_turbowarp(linux_deb: bool = False) -> None:
+    """Beendet TurboWarp und wartet auf das tatsächliche Ende aller Instanzen."""
+    if not linux_deb:
+        try:
+            subprocess.run(
+                ["flatpak", "kill", "org.turbowarp.TurboWarp"],
+                capture_output=True, text=True, timeout=12
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        if not _linux_wait_flatpak_stopped("org.turbowarp.TurboWarp", 18):
+            print("  ℹ  Flatpak meldet TurboWarp noch als aktiv; prüfe Fenster weiter.")
+    else:
+        # Der .deb-Prozess heißt je nach Paketversion unterschiedlich.
+        for name in ("turbowarp-desktop", "TurboWarp", "TurboWarp Desktop"):
+            try:
+                subprocess.run(["pkill", "-x", name], capture_output=True, timeout=4)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        deadline = time.monotonic() + 12
+        while time.monotonic() < deadline:
+            alive = False
+            for name in ("turbowarp-desktop", "TurboWarp", "TurboWarp Desktop"):
+                try:
+                    r = subprocess.run(["pgrep", "-x", name], capture_output=True, timeout=2)
+                    if r.returncode == 0:
+                        alive = True
+                        break
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+            if not alive:
+                break
+            time.sleep(0.25)
+
+    # Fenster-Manager kann das X11-Fenster einen Moment länger auflisten.
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        if not _linux_turbowarp_windows():
+            return
+        time.sleep(0.2)
+
+
+def save_window_state(app: str, process_name: str):
+    system = platform.system(); geo = None
+    if system == "Windows":
+        geo = _get_window_geometry_windows(process_name)
+    elif system == "Darwin":
+        label = APP_PROFILES[app]["label"]
+        geo = _get_window_geometry_macos(label)
+    else:
+        geo = _get_window_geometry_linux(process_name)
+    if geo:
+        # Interne Window-ID nicht dauerhaft speichern.
+        geo = {k: v for k, v in geo.items() if k != "wid"}
+        states = _load_win_states(); states[app] = geo; _save_win_states(states)
+        pos = "maximiert" if geo.get("maximized") else f"{geo['x']},{geo['y']}  {geo['w']}×{geo['h']}"
+        print(f"    Fensterposition gespeichert ({pos})")
+    else:
+        print(f"  ℹ  Fensterposition konnte nicht ausgelesen werden")
+
+
+def restore_window_state(app: str, process_name: str, proc=None, old_window_ids=None):
+    import threading
+    states = _load_win_states(); geo = states.get(app)
+    if not geo: return
+
+    def _restore():
+        system = platform.system()
+        pname = process_name.replace(".exe", "")
+        pid = proc.pid if proc is not None else None
+        MAX_WAIT = 25; POLL = 0.25
+        old_ids = {str(w).lower() for w in (old_window_ids or set())}
+        print(f"    Warte auf Fenster von {pname}...")
+        deadline = time.monotonic() + MAX_WAIT
+        target_wid = None
+        while time.monotonic() < deadline:
+            if system == "Windows":
+                if _get_hwnd_windows(pname):
+                    break
+            elif system == "Darwin":
+                if _get_window_geometry_macos(APP_PROFILES[app]["label"]) is not None:
+                    break
+            else:
+                candidates = [w for w in _linux_turbowarp_windows()
+                              if w["wid"].lower() not in old_ids]
+                if candidates:
+                    active = _linux_active_window_id()
+                    chosen = next((w for w in candidates if w["wid"].lower() == str(active).lower()), None)
+                    if chosen is None:
+                        chosen = max(candidates, key=lambda w: w["w"] * w["h"])
+                    target_wid = chosen["wid"]
+                    break
+            time.sleep(POLL)
+
+        if system == "Linux" and target_wid is None:
+            print(f"    Neues TurboWarp-Fenster nicht gefunden – Position nicht wiederhergestellt")
+            return
+        if system != "Linux":
+            # Bestehendes plattformübergreifendes Verhalten.
+            if system == "Windows" and not _get_hwnd_windows(pname):
+                print(f"    Fenster von {pname} nicht gefunden – Position nicht wiederhergestellt")
+                return
+            if system == "Darwin" and _get_window_geometry_macos(APP_PROFILES[app]["label"]) is None:
+                print(f"    Fenster von {pname} nicht gefunden – Position nicht wiederhergestellt")
+                return
+
+        success = False
+        for attempt in range(8):
+            time.sleep(0.5)
+            if system == "Windows":
+                ok = _apply_geometry_windows(pname, geo)
+                actual = _get_window_geometry_windows(pname)
+                if actual and geo.get("maximized") and actual.get("maximized"):
+                    success = True; break
+                if actual and all(abs(actual[k]-geo[k]) <= 12 for k in ("x", "y", "w", "h")):
+                    success = True; break
+            elif system == "Darwin":
+                success = _apply_geometry_macos(APP_PROFILES[app]["label"], geo)
+                break
+            else:
+                success = _apply_geometry_linux(pname, geo, window_id=target_wid)
+                actual = _xwininfo_frame_geo(target_wid)
+                if actual and all(abs(actual[k]-geo[k]) <= 5 for k in ("x", "y", "w", "h")):
+                    success = True
+                    break
+                if success:
+                    break
+        pos = "maximiert" if geo.get("maximized") else f"{geo['x']},{geo['y']} {geo['w']}×{geo['h']}"
+        if success: print(f"    Fensterposition wiederhergestellt ({pos})")
+        else: print(f"    Fensterposition konnte nicht zuverlässig gesetzt werden ({pos})")
+
+    t = threading.Thread(target=_restore, daemon=True)
+    t.start()
+
+def _apply_geometry_linux(pname: str, geo: dict, pid: int | None = None,
+                          window_id: str | None = None) -> bool:
+    """Setzt Position/Größe exakt auf einer bestimmten X11-Window-ID."""
+    wid = window_id or geo.get("wid")
+    if not wid:
+        current = _get_window_geometry_linux(pname)
+        wid = current.get("wid") if current else None
+    if not wid:
+        return False
+    try:
+        # Maximierungszustand zuerst entfernen, sonst ignoriert der WM Geometrie.
+        subprocess.run(
+            ["wmctrl", "-ir", str(wid), "-b", "remove,maximized_vert,maximized_horz"],
+            capture_output=True, timeout=3
+        )
+        if geo.get("maximized"):
+            r = subprocess.run(
+                ["wmctrl", "-ir", str(wid), "-b", "add,maximized_vert,maximized_horz"],
+                capture_output=True, timeout=3
+            )
+            return r.returncode == 0
+        x, y, w, h = (int(geo[k]) for k in ("x", "y", "w", "h"))
+        # Gravity 0 (Default) verwenden. Die explizite NorthWestGravity (1)
+        # verschiebt bei XFCE/X11 die Referenz gegenüber der von wmctrl -lG
+        # gelieferten Fenstergeometrie um die Fensterdekoration; das führte
+        # beim Wiederherstellen zu einem zusätzlichen Versatz.
+        r = subprocess.run(
+            ["wmctrl", "-ir", str(wid), "-e", f"0,{x},{y},{w},{h}"],
+            capture_output=True, text=True, timeout=4
+        )
+        if r.returncode != 0:
+            return False
+        time.sleep(0.25)
+        # Mit derselben Rahmen-Messmethode prüfen, die auch beim Speichern
+        # verwendet wird. xdotool meldet die Client-Geometrie und wäre hier
+        # wegen Titelleiste/Rahmen um deren Ausdehnung verschoben.
+        actual = _xwininfo_frame_geo(str(wid))
+        if actual is None:
+            # Wenn xwininfo nicht verfügbar ist, war wmctrl erfolgreich;
+            # nicht mit einer anders definierten Client-Geometrie vergleichen.
+            return r.returncode == 0
+        return r.returncode == 0 and all(
+            abs(int(actual[k]) - int(geo[k])) <= 5 for k in ("x", "y", "w", "h")
+        )
+    except (OSError, subprocess.TimeoutExpired, KeyError, ValueError):
+        return False
 
 def _get_running_pname(candidates: list[str]) -> str | None:
     if platform.system() != "Windows": return None
@@ -3911,16 +4009,8 @@ def launch_app(sb3_path: str, app: str, replace: bool, linux_deb: bool = False):
                     timeout=8
                     )
 
-        elif system == "Linux" and app == "turbowarp" and not linux_deb:
-            # Flatpak: TurboWarp gezielt über die App-ID beenden.
-            try:
-                subprocess.run(
-                    ["flatpak", "kill", "org.turbowarp.TurboWarp"],
-                    capture_output=True,
-                    timeout=10
-                    )
-            except (OSError, subprocess.TimeoutExpired):
-                pass
+        elif system == "Linux" and app == "turbowarp":
+            _linux_kill_turbowarp(linux_deb=linux_deb)
 
         else:
             # Andere Linux-Installationen: exakten Prozessnamen verwenden.
@@ -3929,7 +4019,9 @@ def launch_app(sb3_path: str, app: str, replace: bool, linux_deb: bool = False):
                 capture_output=True
                 )
 
-        time.sleep(0.8)
+        # Unter Linux wird oben explizit auf das Ende der Instanz gewartet.
+        if system != "Linux":
+            time.sleep(0.8)
     mode = "Ersetze" if replace else "Starte neue"
     if system == "Windows" and app == "scratch":
         exe = next((c for c in sys_profile["candidates"] if Path(c).exists()), None)
@@ -3965,6 +4057,7 @@ def launch_app(sb3_path: str, app: str, replace: bool, linux_deb: bool = False):
         print(f"    {label} nicht gefunden.\n     Download: {profile['download']}\n     Datei manuell öffnen: {sb3_abs}")
         return
     print(f"    {mode} {label}-Instanz: {Path(sb3_abs).name}")
+    old_window_ids = _linux_window_ids() if system == "Linux" and app == "turbowarp" else set()
     cmd = sys_profile["launch"](exe, sb3_abs)
     if system == "Linux":
         # Electron/GTK-Apps fluten stderr mit dbus-, Fontconfig- und MESA-Meldungen.
@@ -3980,7 +4073,8 @@ def launch_app(sb3_path: str, app: str, replace: bool, linux_deb: bool = False):
         proc = subprocess.Popen(cmd)
     if replace:
         exe_name = Path(exe).name
-        restore_window_state(app, exe_name, proc if system == "Linux" else None)
+        restore_window_state(app, exe_name, proc if system == "Linux" else None,
+                             old_window_ids=old_window_ids)
 
 
 # ═══════════════════════════════════════════════════════

@@ -1,111 +1,169 @@
-public Stage Buehne {
-	addBackdrop("Forest");
+public Stage Stage {
+    addBackdrop("Forest");
+
+    public var Input = 0;
+    public var Output = 0;
+
 }
 
 public Sprite Mouse {
-	addCostume("Mouse1-a");
+    addCostume("Mouse1-a");
 
-	public shown var Input = 0;
-	public shown var Output = 0;
+    private var d1 = 0;
+    private var d2 = 0;
+    private var d3 = 0;
+    private var d4 = 0;
+    private var p1 = 0;
+    private var p2 = 0;
+    private var p3 = 0;
 
-	onSpriteClicked {
-		askAndWait("Welcher Bit?");
-		Input = answer;
+    onFlagClicked {
+        Input = 0;
+        showVar("Input");
+    }
 
-		var d1 = Input.letter(1);
-		var d2 = Input.letter(2);
-		var d3 = Input.letter(3);
-		var d4 = Input.letter(4);
+    onFlagClicked {
+        Output = 0;
+        showVar("Output");
+    }
 
-		var p1 = 0;
-		var p2 = 0;
-		var p3 = 0;
+    onSpriteClicked {
+        askAndWait("Welcher Bit?");
+        Input = answer;
+        d1 = Input.letter(1);
+        hideVar("d1");
+        d2 = Input.letter(2);
+        hideVar("d2");
+        d3 = Input.letter(3);
+        hideVar("d3");
+        d4 = Input.letter(4);
+        hideVar("d4");
+        p1 = 0;
+        hideVar("p1");
+        p2 = 0;
+        hideVar("p2");
+        p3 = 0;
+        hideVar("p3");
+        if ((((d1 + d2) + d4) % 2) == 0) {
+            p1 = 0;
+        } else {
+            p1 = 1;
+        }
+        if ((((d1 + d3) + d4) % 2) == 0) {
+            p2 = 0;
+        } else {
+            p2 = 1;
+        }
+        if ((((d2 + d4) + d4) % 2) == 0) {
+            p3 = 0;
+        } else {
+            p3 = 1;
+        }
+        Output = p1.join(p2.join(d1.join(p3.join(d2.join(d3.join(d4))))));
+    }
 
-		if ((d1 + d2 + d4) % 2 == 0) {
-			p1 = 0;
-		} else {
-			p1 = 1;
-		}
-		
-		if ((d1 + d3 + d4) % 2 == 0) {
-			p2 = 0;
-		} else {
-			p2 = 1;
-		}
-
-		if ((d2 + d4 + d4) % 2 == 0) {
-			p3 = 0;
-		} else {
-			p3 = 1;
-		}
-		
-
-		Output = join(p1, join(p2, join(d1, join(p3, join(d2, join(d3, d4))))));
-	}
 }
 
 public Sprite Cat {
-	addCostume("Cat-a");
+    addCostume("Cat-a");
 
-	public shown var Input = 0;
-	public shown var Output = 0;
+    private var d1 = 0;
+    private var d2 = 0;
+    private var d3 = 0;
+    private var d4 = 0;
+    private var p1 = 0;
+    private var p2 = 0;
+    private var p3 = 0;
+    private var check1 = 0;
+    private var check2 = 0;
+    private var check3 = 0;
+    private var syndrom = 0;
 
-	onSpriteClicked {
-		askAndWait("Codierter Bit: ");
-		Input = answer;
-		
-		var d1 = Input.letter(3);
-		var d2 = Input.letter(5);
-		var d3 = Input.letter(6);
-		var d4 = Input.letter(7);
-		var p1 = Input.letter(1);
-		var p2 = Input.letter(2);
-		var p3 = Input.letter(4);
+    onFlagClicked {
+        Input = 0;
+        showVar("Input");
+    }
 
-		var check1 = 0;
-		if ((p3 + d2 + d3 + d4) % 2 == 0) {
-			check1 = 0;
-		} else {
-			check1 = 1;
-		}
-		
-		var check2 = 0;
-		if ((p2 + d1 + d3 + d4) % 2 == 0) {
-			check2 = 0;
-		} else {
-			check2 = 1;
-		}
-		
-		var check3 = 0;
-		if ((p1 + d1 + d2 + d4) % 2 == 0) {
-			check3 = 0;
-		} else {
-			check3 = 1;
-		}
+    onFlagClicked {
+        Output = 0;
+        showVar("Output");
+    }
 
-		var syndrom = (check1 * 4) + (check2 * 2) + (check3 * 1);
+    onSpriteClicked {
+        askAndWait("Codierter Bit: ");
+        Input = answer;
+        d1 = Input.letter(3);
+        hideVar("d1");
+        d2 = Input.letter(5);
+        hideVar("d2");
+        d3 = Input.letter(6);
+        hideVar("d3");
+        d4 = Input.letter(7);
+        hideVar("d4");
+        p1 = Input.letter(1);
+        hideVar("p1");
+        p2 = Input.letter(2);
+        hideVar("p2");
+        p3 = Input.letter(4);
+        hideVar("p3");
+        check1 = 0;
+        hideVar("check1");
+        if (((((p3 + d2) + d3) + d4) % 2) == 0) {
+            check1 = 0;
+        } else {
+            check1 = 1;
+        }
+        check2 = 0;
+        hideVar("check2");
+        if (((((p2 + d1) + d3) + d4) % 2) == 0) {
+            check2 = 0;
+        } else {
+            check2 = 1;
+        }
+        check3 = 0;
+        hideVar("check3");
+        if (((((p1 + d1) + d2) + d4) % 2) == 0) {
+            check3 = 0;
+        } else {
+            check3 = 1;
+        }
+        // Fehlerkorrektur für die Datenbits (Positionen 3, 5, 6, 7)
+        syndrom = ((check1 * 4) + (check2 * 2)) + (check3 * 1);
+        hideVar("syndrom");
+        if (syndrom == 3) {
+            if (d1 == 0) {
+                d1 = 1;
+            } else {
+                d1 = 0;
+            }
+        }
+        if (syndrom == 5) {
+            if (d2 == 0) {
+                d2 = 1;
+            } else {
+                d2 = 0;
+            }
+        }
+        if (syndrom == 6) {
+            if (d3 == 0) {
+                d3 = 1;
+            } else {
+                d3 = 0;
+            }
+        }
+        if (syndrom == 7) {
+            if (d4 == 0) {
+                d4 = 1;
+            } else {
+                d4 = 0;
+            }
+        }
+        Output = d1.join(d2.join(d3.join(d4)));
+        if (syndrom == 0) {
+            say("Kein Fehler. Decodiert: ".join(Output));
+        } else {
+            say("Fehler an Position ".join(syndrom).join(". Korrigiert: ".join(Output)));
+        }
+    }
 
-		// Fehlerkorrektur für die Datenbits (Positionen 3, 5, 6, 7)
-		if (syndrom == 3) {
-			if (d1 == 0) { d1 = 1; } else { d1 = 0; }
-		}
-		if (syndrom == 5) {
-			if (d2 == 0) { d2 = 1; } else { d2 = 0; }
-		}
-		if (syndrom == 6) {
-			if (d3 == 0) { d3 = 1; } else { d3 = 0; }
-		}
-		if (syndrom == 7) {
-			if (d4 == 0) { d4 = 1; } else { d4 = 0; }
-		}
-
-		// Decodiertes Ergebnis zusammensetzen und ausgeben
-		Output = join(d1, join(d2, join(d3, d4)));
-		
-		if (syndrom == 0) {
-			say(join("Kein Fehler. Decodiert: ", Output));
-		} else {
-			say(join(join("Fehler an Position ", syndrom), join(". Korrigiert: ", Output)));
-		}
-	}
 }
