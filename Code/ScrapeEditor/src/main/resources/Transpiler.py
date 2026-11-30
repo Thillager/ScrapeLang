@@ -18,10 +18,9 @@ Neu in v5.1:
     (Referenzen auf nicht vorhandene Kostüme/Sounds kompilieren trotzdem,
     da sie auch im Original-sb3 vorkommen können)
   • Identifier-Sanitisierung im Tokenizer:
-    Bezeichner mit ungültigen Zeichen (z.B. Song#, my-var) werden automatisch
-    bereinigt (# → _, - → _) und eine Warnung wird ausgegeben.
-    Dadurch können .scrape-Dateien die vom Detranspiler v1.0 erzeugt wurden
-    (vor der Sanitisierung) direkt kompiliert werden.
+    Bezeichner mit sonstigen ungültigen Zeichen (z.B. Song#) werden automatisch
+    bereinigt und eine Warnung wird ausgegeben. Bindestriche bleiben bewusst
+    das Minus-Operatorzeichen; für Namen daher Unterstriche verwenden.
 
 Neu in v4/v5:
   • Zeilennummern in allen Fehlermeldungen
@@ -118,8 +117,9 @@ class AssetManager:
                     pass
         print("   Lade Bibliothek von GitHub...", end=" ", flush=True)
         result = {"costumes": {}, "backdrops": {}, "sounds": {}}
-        try:
-            for kind, url in self._LIBRARY_URLS.items():
+        errors = []
+        for kind, url in self._LIBRARY_URLS.items():
+            try:
                 with _req.urlopen(url, timeout=10) as r:
                     data = json.loads(r.read())
                 for item in data:
@@ -133,13 +133,18 @@ class AssetManager:
                         "rotationCenterY": item.get("rotationCenterY", 0),
                         "bitmapResolution": item.get("bitmapResolution", 1),
                     }
-            print(f"{sum(len(v) for v in result.values())} Assets ")
+            except Exception as e:
+                errors.append(f"{kind}: {e}")
+        print(f"{sum(len(v) for v in result.values())} Assets geladen")
+        if errors:
+            print("   Teilfehler beim Laden der Bibliothek: " + " | ".join(errors))
+        # Nur vollständige Bibliotheken cachen: ein temporärer Teilausfall
+        # soll fehlende Kategorien nicht für sieben Tage festschreiben.
+        if not errors:
             try:
                 self._CACHE_FILE.write_text(json.dumps(result, separators=(",",":")), encoding="utf-8")
             except Exception:
                 pass
-        except Exception as e:
-            print(f"fehlgeschlagen ({e})")
         return result
 
     def _lookup(self, name: str, kind: str) -> dict | None:
@@ -265,9 +270,29 @@ class AssetManager:
             print(f"       Sound nicht gefunden: {path} → Stille")
             return self._fallback_sound(name)
         suffix = path.suffix.lower().lstrip(".")
-        fmt = {"wav":"wav","mp3":"mp3","ogg":"wav","flac":"wav"}.get(suffix, "wav")
         try:
-            data = path.read_bytes(); asset_id, _ = self._register(data, fmt)
+            if suffix in ("wav", "mp3"):
+                fmt = suffix
+                data = path.read_bytes()
+            elif suffix in ("ogg", "flac"):
+                # Scratch erwartet hier WAV/MP3. Die Quelldatei darf daher
+                # nicht nur mit einer WAV-Endung versehen werden.
+                import shutil
+                ffmpeg = shutil.which("ffmpeg")
+                if not ffmpeg:
+                    raise ValueError(f".{suffix} benötigt ffmpeg zur WAV-Konvertierung; ffmpeg wurde nicht gefunden")
+                result = subprocess.run(
+                    [ffmpeg, "-v", "error", "-i", str(path), "-f", "wav", "pipe:1"],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False
+                )
+                if result.returncode != 0 or not result.stdout.startswith(b"RIFF"):
+                    detail = result.stderr.decode("utf-8", errors="replace").strip()
+                    raise ValueError(f"ffmpeg-Konvertierung fehlgeschlagen{': ' + detail if detail else ''}")
+                fmt = "wav"
+                data = result.stdout
+            else:
+                raise ValueError(f"Nicht unterstütztes Soundformat: .{suffix or '(ohne Endung)'} (unterstützt: WAV, MP3, OGG, FLAC)")
+            asset_id, _ = self._register(data, fmt)
             return {"assetId": asset_id, "name": name, "dataFormat": fmt,
                     "format": "", "rate": 44100, "sampleCount": 0,
                     "md5ext": f"{asset_id}.{fmt}"}
@@ -447,12 +472,20 @@ _FIX_HINTS: dict[str, str] = {
 _IDENT_EXTRA = r'[^A-Za-z0-9_\s\(\)\{\}\[\];,=+\-\*/<>!&|.%\"\'\\]'
 _EXTENDED_IDENT = r'[A-Za-z_][A-Za-z0-9_]*(?:' + _IDENT_EXTRA + r'[A-Za-z0-9_]*)*'
 
+def _decode_string_literal(token: str) -> str:
+    """Dekodiert einen lexikalisch vollständigen Scrape-String inklusive Escapes."""
+    try:
+        return json.loads(token)
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Ungültige String-Escape-Sequenz: {token}") from exc
+
+
 TOKEN_PATTERNS = [
     ("COMMENT",  r'//[^\n]*'),
     ("COMMENT2", r'/\*.*?\*/'),
     ("NEWLINE",  r'\n'),
     ("NUMBER",   r'\d+(\.\d+)?'),
-    ("STRING",   r'"[^"]*"'),
+    ("STRING",   r'"(?:\\.|[^"\\])*"'),
     ("OP2",      r'==|!=|<=|>=|&&|\|\||\+\+|--|\+=|-=|\*=|/='),
     ("OP",       r'[+\-*/%<>!]'),
     ("ASSIGN",   r'='),
@@ -520,6 +553,13 @@ def tokenize(source: str, collector: ErrorCollector | None = None) -> list[Token
                               column=start_column, end_column=start_column + len(value), code="L002")
             column += len(value)
             continue
+        if kind == "STRING":
+            try:
+                _decode_string_literal(value)
+            except ValueError:
+                collector.add(start_line, "Ungültige Escape-Sequenz im String.",
+                              r'Erlaubte Escapes: \" \\ \n \r \t \b \f und \uXXXX.',
+                              column=start_column, end_column=start_column + len(value), code="L003")
         if kind == "IDENT":
             sanitized = _sanitize_ident(value)
             if sanitized != value:
@@ -927,7 +967,7 @@ class Parser:
     def _parse_import(self):
         _, _, ln = self.peek()
         self.consume(value="import")
-        raw = self.consume("STRING").strip('"')
+        raw = _decode_string_literal(self.consume("STRING"))
         self.expect_semi()
         ext_id = KNOWN_EXTENSIONS.get(raw.lower())
         if ext_id:
@@ -979,22 +1019,22 @@ class Parser:
                 elif v == "addCostume":
                     self._statement_start = tok
                     self.consume(); self.consume("LPAREN")
-                    cname = self.consume("STRING").strip('"'); path = None
-                    if self.peek()[1] == ",": self.consume("COMMA"); path = self.consume("STRING").strip('"')
+                    cname = _decode_string_literal(self.consume("STRING")); path = None
+                    if self.peek()[1] == ",": self.consume("COMMA"); path = _decode_string_literal(self.consume("STRING"))
                     self.consume("RPAREN"); self.expect_semi()
                     costumes.append({"name": cname, "path": path})
                 elif v == "addBackdrop":
                     self._statement_start = tok
                     self.consume(); self.consume("LPAREN")
-                    bname = self.consume("STRING").strip('"'); path = None
-                    if self.peek()[1] == ",": self.consume("COMMA"); path = self.consume("STRING").strip('"')
+                    bname = _decode_string_literal(self.consume("STRING")); path = None
+                    if self.peek()[1] == ",": self.consume("COMMA"); path = _decode_string_literal(self.consume("STRING"))
                     self.consume("RPAREN"); self.expect_semi()
                     backdrops.append({"name": bname, "path": path})
                 elif v == "addSound":
                     self._statement_start = tok
                     self.consume(); self.consume("LPAREN")
-                    sname = self.consume("STRING").strip('"'); path = None
-                    if self.peek()[1] == ",": self.consume("COMMA"); path = self.consume("STRING").strip('"')
+                    sname = _decode_string_literal(self.consume("STRING")); path = None
+                    if self.peek()[1] == ",": self.consume("COMMA"); path = _decode_string_literal(self.consume("STRING"))
                     self.consume("RPAREN"); self.expect_semi()
                     sounds.append({"name": sname, "path": path})
                 elif v in ("public", "private", "shown", "hidden", "var", "void", "define"):
@@ -1257,15 +1297,15 @@ class Parser:
         if v == "onFlagClicked":
             return {"type": "EventFlagClicked"}, self.parse_block()
         if v == "onKeyPressed":
-            self.consume("LPAREN"); key = self.consume("STRING").strip('"'); self.consume("RPAREN")
+            self.consume("LPAREN"); key = _decode_string_literal(self.consume("STRING")); self.consume("RPAREN")
             return {"type": "EventKeyPressed", "key": key}, self.parse_block()
         if v == "onSpriteClicked":
             return {"type": "EventSpriteClicked"}, self.parse_block()
         if v == "onBackdropChanged":
-            self.consume("LPAREN"); bd = self.consume("STRING").strip('"'); self.consume("RPAREN")
+            self.consume("LPAREN"); bd = _decode_string_literal(self.consume("STRING")); self.consume("RPAREN")
             return {"type": "EventBackdropChanged", "backdrop": bd}, self.parse_block()
         if v == "onBroadcastReceived":
-            self.consume("LPAREN"); msg = self.consume("STRING").strip('"'); self.consume("RPAREN")
+            self.consume("LPAREN"); msg = _decode_string_literal(self.consume("STRING")); self.consume("RPAREN")
             return {"type": "EventBroadcastReceived", "message": msg}, self.parse_block()
         if v == "onCloneCreated":
             return {"type": "EventCloneStarted"}, self.parse_block()
@@ -1549,7 +1589,7 @@ class Parser:
                 f'Anführungszeichen setzen: {t.lower()}("{bad_v}");',
                 column=bad_tok.column, end_column=bad_tok.end_column, code="P016")
             raise SyntaxError("__collected__")
-        val = self.consume("STRING").strip('"')
+        val = _decode_string_literal(self.consume("STRING"))
         self.consume("RPAREN"); cmt = self.expect_semi()
         return self._stmt({"type": t, "value": val}, cmt)
 
@@ -1579,7 +1619,7 @@ class Parser:
                 f'{t.lower()}("color", 50);  – Gültige Effekte: "color", "fisheye", "whirl", "pixelate", "mosaic", "brightness", "ghost"',
                 column=bad_tok.column, end_column=bad_tok.end_column, code="P017")
             raise SyntaxError("__collected__")
-        effect = self.consume("STRING").strip('"')
+        effect = _decode_string_literal(self.consume("STRING"))
         self.consume("COMMA"); val = self.parse_expr()
         self.consume("RPAREN"); cmt = self.expect_semi()
         return self._stmt({"type": t, "effect": effect, "value": val}, cmt)
@@ -1663,7 +1703,7 @@ class Parser:
         ln = self.current_line(); self.consume(); self.consume("LPAREN")
         costumes = []
         while self.peek()[0] == "STRING":
-            costumes.append(self.consume("STRING").strip('"'))
+            costumes.append(_decode_string_literal(self.consume("STRING")))
             if self.peek()[1] == ",": self.consume("COMMA")
         if not costumes:
             bad_tok = self._token()
@@ -1752,13 +1792,13 @@ class Parser:
                 'Gültige Werte: stop("all");  stop("this script");  stop("other scripts in sprite");',
                 column=bad_tok.column, end_column=bad_tok.end_column, code="P019")
             raise SyntaxError("__collected__")
-        opt = self.consume("STRING").strip('"')
+        opt = _decode_string_literal(self.consume("STRING"))
         self.consume("RPAREN"); cmt = self.expect_semi()
         return self._stmt({"type": "Stop", "option": opt}, cmt)
 
     def parse_create_clone(self):
         self.consume(value="createClone"); self.consume("LPAREN")
-        target = self.consume("STRING").strip('"'); self.consume("RPAREN"); cmt = self.expect_semi()
+        target = _decode_string_literal(self.consume("STRING")); self.consume("RPAREN"); cmt = self.expect_semi()
         return self._stmt({"type": "CreateClone", "target": target}, cmt)
 
     def parse_delete_clone(self):
@@ -1810,7 +1850,7 @@ class Parser:
             self._check_arg_count(ln, "glideToSprite", 1, 2,
                 'Syntax: glideToSprite(sekunden, "Sprite-Name");')
             raise SyntaxError("__collected__")
-        self.consume("COMMA"); target = self.consume("STRING").strip('"')
+        self.consume("COMMA"); target = _decode_string_literal(self.consume("STRING"))
         if self.peek()[1] == ",":
             extras, _ = self._consume_extra_args()
             self._check_arg_count(ln, "glideToSprite", 2+len(extras), 2,
@@ -1915,6 +1955,7 @@ class Parser:
         while self.peek()[1] == ".":
             method = self.peek(1)[1]
             if method not in ("length","contains","letter","join","indexOf"): break
+            method_tok = self._token(1)
             self.consume("DOT"); self.consume()
             if method == "length":
                 if self.peek()[1] == "(": self.consume("LPAREN"); self.consume("RPAREN")
@@ -1935,8 +1976,14 @@ class Parser:
                 self.consume("LPAREN"); other = self.parse_expr(); self.consume("RPAREN")
                 node = {"type": "Join", "a": node, "b": other}
             elif method == "indexOf":
-                self.consume("LPAREN"); arg = self.parse_expr(); self.consume("RPAREN")
-                node = {"type": "StrContains", "str": node, "sub": arg}
+                self.consume("LPAREN"); self.parse_expr(); self.consume("RPAREN")
+                self._add_error_at(
+                    method_tok,
+                    "String.indexOf() wird von Scratch 3.0 nicht als numerischer Reporter unterstützt.",
+                    "Verwende .contains(...) für eine Wahr/Falsch-Prüfung oder ermittle die Position mit einer eigenen Schleife.",
+                    code="P021"
+                )
+                raise SyntaxError("__collected__")
         return node
 
     def parse_unary(self):
@@ -1964,7 +2011,7 @@ class Parser:
         if k == "NUMBER":
             self.consume(); return {"type": "Num", "value": float(v)}
         if k == "STRING":
-            self.consume(); return {"type": "Str", "value": v.strip('"')}
+            self.consume(); return {"type": "Str", "value": _decode_string_literal(v)}
         if v == "true":  self.consume(); return {"type": "Bool", "value": True}
         if v == "false": self.consume(); return {"type": "Bool", "value": False}
         if v == "(":
@@ -2002,16 +2049,16 @@ class Parser:
                   "currentMinute":"MINUTE","currentSecond":"SECOND"}
             return {"type": "CurrentDate", "field": fm[v]}
         if v == "keyPressed":
-            self.consume(); self.consume("LPAREN"); key = self.consume("STRING").strip('"')
+            self.consume(); self.consume("LPAREN"); key = _decode_string_literal(self.consume("STRING"))
             self.consume("RPAREN"); return {"type": "KeyPressed", "key": key}
         if v == "touching":
-            self.consume(); self.consume("LPAREN"); target = self.consume("STRING").strip('"')
+            self.consume(); self.consume("LPAREN"); target = _decode_string_literal(self.consume("STRING"))
             self.consume("RPAREN"); return {"type": "Touching", "target": target}
         if v == "touchingColor":
             self.consume(); self.consume("LPAREN"); color = self.parse_expr()
             self.consume("RPAREN"); return {"type": "TouchingColor", "color": color}
         if v == "distanceTo":
-            self.consume(); self.consume("LPAREN"); target = self.consume("STRING").strip('"')
+            self.consume(); self.consume("LPAREN"); target = _decode_string_literal(self.consume("STRING"))
             self.consume("RPAREN"); return {"type": "DistanceTo", "target": target}
         if v in ("xPosition","yPosition","direction"):
             self.consume(); return {"type": "MotionVal", "val": v}
