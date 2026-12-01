@@ -210,7 +210,7 @@ public Sprite Finish {
     onFlagClicked {
         forever {
 
-            if (touching("Mouse")) {
+            if (touching("Mouse") && Movement == 1) {
             	
 				broadcast("Vernichtung");
                 broadcast("NextLevel");

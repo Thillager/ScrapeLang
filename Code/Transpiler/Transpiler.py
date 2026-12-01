@@ -95,12 +95,26 @@ class AssetManager:
     _ASSET_SERVER = "https://assets.scratch.mit.edu/internalapi/asset/{md5ext}/get/"
     _CACHE_FILE   = Path.home() / ".scrape_transpiler_library.json"
     _library: dict = {}
+    _library_loaded: bool = False
 
     def __init__(self, base_dir: Path):
         self.base_dir = base_dir
         self._files: dict[str, bytes] = {}
-        if not AssetManager._library:
+        self.warnings: list[str] = []
+        self._failed_library_assets: set[str] = set()
+
+    def _warn_fallback(self, message: str):
+        # Warnungen dürfen keinen Netzwerkzugriff auslösen. Die Bibliothek wird
+        # vor dem Lookup genau einmal geladen (siehe _ensure_library_loaded).
+        self.warnings.append(message)
+
+    def _ensure_library_loaded(self):
+        if not AssetManager._library_loaded:
             AssetManager._library = self._load_library()
+            # Auch ein fehlgeschlagener/partieller Versuch gilt als ausgeführt:
+            # sonst würde jeder fehlende Asset-Name erneut Netzwerkzugriffe
+            # auslösen und den Compile-Vorgang massiv verzögern.
+            AssetManager._library_loaded = True
 
     def _load_library(self) -> dict:
         import urllib.request as _req
@@ -148,7 +162,41 @@ class AssetManager:
         return result
 
     def _lookup(self, name: str, kind: str) -> dict | None:
+        self._ensure_library_loaded()
         return AssetManager._library.get(kind, {}).get(name.lower())
+
+    def _ensure_library_asset(self, entry: dict, label: str) -> bool:
+        """Lädt das Binär-Asset einer Bibliotheksreferenz ins spätere SB3-ZIP."""
+        md5ext = entry.get("md5ext", "")
+        if not md5ext:
+            self._warn_fallback(f"{label}: Bibliothekseintrag enthält kein md5ext – Platzhalter wird verwendet.")
+            return False
+        if md5ext in self._files:
+            return True
+        if md5ext in self._failed_library_assets:
+            return False
+        try:
+            import urllib.request as _req
+            from urllib.parse import quote
+            url = self._ASSET_SERVER.format(md5ext=quote(md5ext, safe="."))
+            with _req.urlopen(url, timeout=10) as response:
+                data = response.read()
+            if not data:
+                raise ValueError("leere Antwort vom Asset-Server")
+            expected_id = entry.get("assetId") or md5ext.rsplit(".", 1)[0]
+            actual_id = md5hex(data)
+            if actual_id.lower() != expected_id.lower():
+                raise ValueError(
+                    f"MD5-Prüfung fehlgeschlagen (erwartet {expected_id}, erhalten {actual_id})"
+                )
+            self._files[md5ext] = data
+            return True
+        except Exception as exc:
+            self._failed_library_assets.add(md5ext)
+            self._warn_fallback(
+                f"{label}: Bibliotheksdatei '{md5ext}' konnte nicht geladen werden ({exc}) – Fallback wird verwendet."
+            )
+            return False
 
     def _register(self, data: bytes, ext: str) -> tuple[str, str]:
         asset_id = md5hex(data); filename = f"{asset_id}.{ext}"
@@ -156,14 +204,18 @@ class AssetManager:
         return asset_id, filename
 
     def _png_costume(self, data: bytes, name: str) -> dict:
+        if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError("ungültige PNG-Signatur")
         asset_id, _ = self._register(data, "png")
         cx = cy = 0
         if HAS_PIL:
             try:
                 img = PILImage.open(io.BytesIO(data))
+                img.load()
                 cx, cy = img.width // 2, img.height // 2
-            except Exception:
-                pass
+            except Exception as exc:
+                self._files.pop(f"{asset_id}.png", None)
+                raise ValueError(f"PNG-Daten sind beschädigt: {exc}") from exc
         return {"assetId": asset_id, "name": name, "bitmapResolution": 2,
                 "md5ext": f"{asset_id}.png", "dataFormat": "png",
                 "rotationCenterX": cx, "rotationCenterY": cy}
@@ -173,7 +225,7 @@ class AssetManager:
             path_str if ("/" not in path_str and "." not in path_str) else None)
         if search:
             entry = self._lookup(search, "costumes")
-            if entry:
+            if entry and self._ensure_library_asset(entry, f"Kostüm/Bild '{name}'"):
                 print(f"      → Bibliothek: '{entry['name']}' ({entry['md5ext']})")
                 return {"assetId": entry["assetId"], "name": name,
                         "bitmapResolution": entry["bitmapResolution"],
@@ -181,7 +233,10 @@ class AssetManager:
                         "rotationCenterX": entry["rotationCenterX"],
                         "rotationCenterY": entry["rotationCenterY"]}
             if path_str is None:
-                print(f"       '{name}' nicht in Bibliothek → Platzhalter")
+                if not entry:
+                    print(f"       '{name}' nicht in Bibliothek → Platzhalter")
+                if not AssetManager._library.get("costumes"):
+                    self._warn_fallback(f"Kostüm/Bild '{name}': Bibliothek nicht verfügbar – Platzhalter wird verwendet.")
                 return self._fallback_costume(name)
         if path_str is None:
             return self._fallback_costume(name)
@@ -189,10 +244,24 @@ class AssetManager:
         if not path.exists():
             print(f"       Bild nicht gefunden: {path}")
             print(f"         Lege '{path.name}' neben dein Script.")
+            self._warn_fallback(f"Kostüm/Bild '{name}': Datei '{path}' nicht gefunden – Platzhalter wird verwendet.")
             return self._fallback_costume(name)
         suffix = path.suffix.lower()
         if suffix == ".svg":
-            data = path.read_bytes(); asset_id, _ = self._register(data, "svg")
+            try:
+                data = path.read_bytes()
+            except Exception as e:
+                self._warn_fallback(f"Kostüm/Bild '{name}': Datei '{path}' konnte nicht gelesen werden ({e}) – Platzhalter wird verwendet.")
+                return self._fallback_costume(name)
+            try:
+                import xml.etree.ElementTree as _ET
+                root = _ET.fromstring(data)
+                if root.tag.rsplit("}", 1)[-1].lower() != "svg":
+                    raise ValueError("XML-Wurzelelement ist kein <svg>")
+            except Exception as e:
+                self._warn_fallback(f"Kostüm/Bild '{name}': SVG-Datei '{path}' ist ungültig ({e}) – Platzhalter wird verwendet.")
+                return self._fallback_costume(name)
+            asset_id, _ = self._register(data, "svg")
             cx = cy = 0
             try:
                 import re as _re; txt = data.decode("utf-8", errors="ignore")
@@ -211,10 +280,16 @@ class AssetManager:
                 return self._png_costume(buf.getvalue(), name)
             except Exception as e:
                 print(f"       Bildfehler ({path.name}): {e} → Platzhalter")
+                self._warn_fallback(f"Kostüm/Bild '{name}': Datei '{path}' konnte nicht gelesen werden ({e}) – Platzhalter wird verwendet.")
                 return self._fallback_costume(name)
         if suffix == ".png":
-            return self._png_costume(path.read_bytes(), name)
+            try:
+                return self._png_costume(path.read_bytes(), name)
+            except Exception as e:
+                self._warn_fallback(f"Kostüm/Bild '{name}': PNG-Datei '{path}' konnte nicht verarbeitet werden ({e}) – Platzhalter wird verwendet.")
+                return self._fallback_costume(name)
         print(f"       Pillow nicht installiert → Platzhalter")
+        self._warn_fallback(f"Kostüm/Bild '{name}': Format '{suffix}' kann ohne Pillow nicht verarbeitet werden – Platzhalter wird verwendet.")
         return self._fallback_costume(name)
 
     def _fallback_costume(self, name: str) -> dict:
@@ -228,7 +303,7 @@ class AssetManager:
             path_str if ("/" not in path_str and "." not in path_str) else None)
         if search:
             entry = self._lookup(search, "backdrops")
-            if entry:
+            if entry and self._ensure_library_asset(entry, f"Hintergrund '{name}'"):
                 print(f"      → Bibliothek: '{entry['name']}' ({entry['md5ext']})")
                 return {"assetId": entry["assetId"], "name": name,
                         "bitmapResolution": entry["bitmapResolution"],
@@ -236,6 +311,8 @@ class AssetManager:
                         "rotationCenterX": entry["rotationCenterX"],
                         "rotationCenterY": entry["rotationCenterY"]}
             if path_str is None:
+                if not AssetManager._library.get("backdrops"):
+                    self._warn_fallback(f"Hintergrund '{name}': Bibliothek nicht verfügbar – weißer Platzhalter wird verwendet.")
                 WHITE = b'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="white"/></svg>'
                 asset_id, _ = self._register(WHITE, "svg")
                 return {"assetId": asset_id, "name": name, "bitmapResolution": 1,
@@ -256,18 +333,23 @@ class AssetManager:
             path_str if ("/" not in path_str and "." not in path_str) else None)
         if search:
             entry = self._lookup(search, "sounds")
-            if entry:
+            if entry and self._ensure_library_asset(entry, f"Sound '{name}'"):
                 print(f"      → Bibliothek: '{entry['name']}' ({entry['md5ext']})")
                 return {"assetId": entry["assetId"], "name": name,
                         "dataFormat": entry["dataFormat"], "format": "",
                         "rate": 44100, "sampleCount": 0, "md5ext": entry["md5ext"]}
             if path_str is None:
+                if not AssetManager._library.get("sounds"):
+                    self._warn_fallback(f"Sound '{name}': Bibliothek nicht verfügbar – Stille wird verwendet.")
                 return self._fallback_sound(name)
         if path_str is None:
+            if not AssetManager._library.get("sounds"):
+                self._warn_fallback(f"Sound '{name}': Bibliothek nicht verfügbar – Stille wird verwendet.")
             return self._fallback_sound(name)
         path = (self.base_dir / path_str).resolve()
         if not path.exists():
             print(f"       Sound nicht gefunden: {path} → Stille")
+            self._warn_fallback(f"Sound '{name}': Datei '{path}' nicht gefunden – Stille wird verwendet.")
             return self._fallback_sound(name)
         suffix = path.suffix.lower().lstrip(".")
         try:
@@ -298,6 +380,7 @@ class AssetManager:
                     "md5ext": f"{asset_id}.{fmt}"}
         except Exception as e:
             print(f"       Soundfehler: {e} → Stille")
+            self._warn_fallback(f"Sound '{name}': Datei '{path}' konnte nicht verarbeitet werden ({e}) – Stille wird verwendet.")
             return self._fallback_sound(name)
 
     def _fallback_sound(self, name: str) -> dict:
@@ -1920,16 +2003,7 @@ class Parser:
 
     # ── Ausdrücke (Pratt-Parser) ──────────────────────
     def parse_expr(self, min_prec=0):
-        if self.peek()[1] == "!" and min_prec == 0:
-            self.consume()
-            if self.peek()[1] == "(":
-                self.consume("LPAREN"); operand = self.parse_expr(); self.consume("RPAREN")
-            else:
-                operand = self._parse_arithmetic_and_dot()
-            left = {"type": "UnaryOp", "op": "!", "operand": operand}
-        else:
-            left = self.parse_unary()
-            left = self._parse_dot_postfix(left)
+        left = self.parse_unary()
 
         while True:
             _, op, _ = self.peek()
@@ -1938,7 +2012,6 @@ class Parser:
             if prec < min_prec: break
             self.consume()
             right = self.parse_expr(prec + 1)
-            right = self._parse_dot_postfix(right)
             left = {"type": "BinOp", "op": op, "left": left, "right": right}
         return left
 
@@ -1988,9 +2061,14 @@ class Parser:
 
     def parse_unary(self):
         _, v, _ = self.peek()
-        if v == "-":
-            self.consume(); return {"type": "UnaryOp", "op": "-", "operand": self.parse_primary()}
-        return self.parse_primary()
+        if v in ("!", "-"):
+            self.consume()
+            # Punkt-Methoden sind Postfix-Operatoren und binden stärker als
+            # unäre Operatoren: -text.length() == -(text.length()).
+            operand = self.parse_unary()
+            operand = self._parse_dot_postfix(operand)
+            return {"type": "UnaryOp", "op": v, "operand": operand}
+        return self._parse_dot_postfix(self.parse_primary())
 
     def parse_primary(self):
         k, v, ln = self.peek()
@@ -2190,7 +2268,7 @@ class BlockGenerator:
         }
         if block_id in self.blocks:
             self.blocks[block_id]["comment"] = cid
-            
+
 
     def _iv(self, node):
         if node["type"] == "Num":
@@ -2288,7 +2366,11 @@ class BlockGenerator:
                 inputs[key] = self._input(value, parent_id)
         return inputs
 
-    _TERMINATORS = {"Forever", "Stop"}
+    def _is_terminator(self, stmt: dict) -> bool:
+        if stmt.get("type") == "Forever":
+            return True
+        return (stmt.get("type") == "Stop"
+                and stmt.get("option") in ("all", "this script"))
 
     def _gen_seq(self, stmts, parent_id):
         if not stmts: return None
@@ -2296,9 +2378,10 @@ class BlockGenerator:
         seg_start = 0
         while seg_start < len(stmts):
             seg_end = seg_start
-            while seg_end < len(stmts) and stmts[seg_end]["type"] not in self._TERMINATORS:
+            while seg_end < len(stmts) and not self._is_terminator(stmts[seg_end]):
                 seg_end += 1
-            if seg_end < len(stmts):
+            terminated = seg_end < len(stmts)
+            if terminated:
                 seg_end += 1
             seg = stmts[seg_start:seg_end]
             if not seg:
@@ -2306,7 +2389,7 @@ class BlockGenerator:
             ids = [new_id() for _ in seg]
             for i, stmt in enumerate(seg):
                 par = parent_id if i == 0 else ids[i-1]
-                is_term = stmt["type"] in self._TERMINATORS
+                is_term = self._is_terminator(stmt)
                 nxt = None if is_term else (ids[i+1] if i+1 < len(ids) else None)
                 real = self.gen_stmt(stmt, par, nxt)
                 if real != ids[i]:
@@ -2323,9 +2406,29 @@ class BlockGenerator:
                     for c in self.comments.values():
                         if c.get("blockId") == real:
                             c["blockId"] = ids[i]
+            # Ein Statement kann intern mehrere Scratch-Blöcke erzeugen
+            # (z.B. VarDecl -> setVariableTo -> show/hideVariable oder Animate
+            # -> mehrere Looks-Blöcke). Die Parent-ID des Folgestatements muss
+            # auf den tatsächlichen letzten Block dieser Kette zeigen, nicht
+            # zwingend auf den vom Statement zurückgegebenen ersten Block.
+            for root_id in ids:
+                cur = root_id
+                seen = set()
+                while cur in self.blocks and cur not in seen:
+                    seen.add(cur)
+                    nxt = self.blocks[cur].get("next")
+                    if not nxt or nxt not in self.blocks:
+                        break
+                    self.blocks[nxt]["parent"] = cur
+                    cur = nxt
+
             if first_id is None:
                 first_id = ids[0]
             seg_start = seg_end
+            # Nach einem echten Terminator ist der Rest dieses Skriptpfads
+            # unerreichbar. Keine verwaisten, unsichtbaren Scratch-Blöcke erzeugen.
+            if terminated:
+                break
         return first_id
 
     def gen_hat(self, event, x=0, y=0):
@@ -2483,9 +2586,11 @@ class BlockGenerator:
             self._add(bid, "control_wait_until", parent_id, next_id,
                 inputs={"CONDITION": self._bool_input(node["cond"], bid)}); return bid
         if t == "Stop":
+            has_next = node["option"] == "other scripts in sprite"
             self._add(bid, "control_stop", parent_id, next_id,
                 fields={"STOP_OPTION": [node["option"], None]},
-                mutation={"tagName":"mutation","children":[],"hasnext":"false"}); return bid
+                mutation={"tagName":"mutation","children":[],
+                          "hasnext":str(has_next).lower()}); return bid
         if t == "CreateClone":
             mid = self._menu_shadow("control_create_clone_of_menu","CLONE_OPTION",node["target"],bid)
             self._add(bid, "control_create_clone_of", parent_id, next_id,
@@ -2694,8 +2799,9 @@ class BlockGenerator:
             if len(arg_ids) != len(node["args"]):
                 arg_ids = [new_id() for _ in node["args"]]
             inputs = {aid: self._input(arg, bid) for aid, arg in zip(arg_ids, node["args"])}
+            warp = str(self.custom_warp.get(node["name"], False)).lower()
             mutation = {"tagName":"mutation","children":[],"proccode":proccode,
-                        "argumentids":json.dumps(arg_ids),"warp":"false"}
+                        "argumentids":json.dumps(arg_ids),"warp":warp}
             self._add(bid,"procedures_call",parent_id,next_id,inputs=inputs,mutation=mutation)
             return bid
 
@@ -2739,12 +2845,24 @@ class BlockGenerator:
             op = node["op"]
             op_map = {"+":"operator_add","-":"operator_subtract","*":"operator_multiply",
                       "/":"operator_divide","%":"operator_mod","<":"operator_lt",
-                      ">":"operator_gt","==":"operator_equals","&&":"operator_and","||":"operator_or"}
+                      ">":"operator_gt",
+                      "==":"operator_equals","&&":"operator_and","||":"operator_or"}
+            if op in ("!=", "<=", ">="):
+                # Die Operanden gehören zum inneren Vergleichsblock, nicht
+                # zum äußeren NOT-Block (Scratch erwartet konsistente parent-IDs).
+                comparison = new_id()
+                if op == "!=":
+                    strict_op = "operator_equals"
+                else:
+                    strict_op = "operator_gt" if op == "<=" else "operator_lt"
+                l = self._input(node["left"], comparison)
+                r = self._input(node["right"], comparison)
+                self._add(comparison, strict_op, bid, None,
+                          inputs={"OPERAND1": l, "OPERAND2": r})
+                self._add(bid, "operator_not", parent_id, None,
+                          inputs={"OPERAND": [2, comparison]})
+                return bid
             l = self._input(node["left"],bid); r = self._input(node["right"],bid)
-            if op == "!=":
-                eq = new_id()
-                self._add(eq,"operator_equals",bid,None,inputs={"OPERAND1":l,"OPERAND2":r})
-                self._add(bid,"operator_not",parent_id,None,inputs={"OPERAND":[2,eq]}); return bid
             if op in ("&&","||"):
                 self._add(bid,op_map[op],parent_id,None,inputs={"OPERAND1":l,"OPERAND2":r})
             elif op in ("+","-","*","/","%"):
@@ -3308,12 +3426,12 @@ class Validator:
             costume_names = {c["name"] for c in target.get("costumes", [])}
             sound_names = {s["name"] for s in target.get("sounds", [])}
             for c in target.get("costumes", []) + target.get("backdrops", []):
-                if not c.get("path") and self.library:
+                if not c.get("path"):
                     kind = "backdrops" if target["type"] == "Stage" else "costumes"
-                    if c["name"].lower() not in self.library.get(kind, {}):
+                    if self.library.get(kind) and c["name"].lower() not in self.library.get(kind, {}):
                         self.warnings.append(f"{ctx}: Kostüm/Hintergrund '{c['name']}' nicht in Bibliothek – Platzhalter.")
             for sound in target.get("sounds", []):
-                if not sound.get("path") and self.library:
+                if not sound.get("path") and self.library.get("sounds"):
                     if sound["name"].lower() not in self.library.get("sounds", {}):
                         self.warnings.append(f"{ctx}: Sound '{sound['name']}' nicht in Bibliothek – Stille.")
             for script in target.get("scripts", []):
@@ -3323,9 +3441,21 @@ class Validator:
                             costume_names, sound_names, sprite_names, target)
         return len(self.errors) == 0
 
+    def _terminates_script(self, stmt):
+        return (stmt.get("type") == "Forever"
+                or (stmt.get("type") == "Stop"
+                    and stmt.get("option") in ("all", "this script")))
+
     def _stmts(self, stmts, ctx, cn, sn, sp, target):
+        terminated_by = None
         for stmt in stmts:
+            if terminated_by is not None:
+                self._warning(stmt,
+                    f"{ctx}: Anweisung nach {terminated_by} ist unerreichbar und wird nicht generiert.")
             self._stmt(stmt, ctx, cn, sn, sp, target)
+            if self._terminates_script(stmt):
+                terminated_by = ("forever" if stmt["type"] == "Forever"
+                                 else f"stop(\"{stmt['option']}\")")
 
     def _stmt(self, node, ctx, cn, sn, sp, target):
         t = node["type"]
@@ -4191,6 +4321,10 @@ def compile_once(source: str, base_dir: Path, outfile: str,
     # 3. Semantische Analyse
     if verbose:
         print("-- [3/4] Semantische Analyse (Type Checking & Context) --")
+    # Bibliotheksnamen müssen schon während der Validierung bekannt sein;
+    # andernfalls würde der erste Compile-Lauf ungültige Namen übersehen,
+    # weil die Bibliothek erst beim späteren Asset-Generieren geladen würde.
+    asset_mgr._ensure_library_loaded()
     analyzer = SemanticAnalyzer(ast, AssetManager._library, source=source)
     if not analyzer.analyze():
         analyzer.print_report()
@@ -4203,6 +4337,10 @@ def compile_once(source: str, base_dir: Path, outfile: str,
         print("-- [4/4] Code-Generierung (Scratch-Bytecode) --")
     try:
         project = BytecodeGenerator(asset_mgr).generate(ast)
+        if asset_mgr.warnings:
+            print(f"\n      {len(asset_mgr.warnings)} Asset-Warnung(en):")
+            for warning in asset_mgr.warnings:
+                print(f"         WARNUNG: {warning}")
         total = sum(len(target["blocks"]) for target in project["targets"])
         if verbose:
             print(f"    {total} Blöcke generiert.")
