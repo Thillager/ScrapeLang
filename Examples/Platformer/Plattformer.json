@@ -1,0 +1,4050 @@
+{
+  "targets": [
+    {
+      "isStage": true,
+      "name": "Stage",
+      "variables": {
+        "c064892ee7b64f43beb9": [
+          "Leben",
+          0
+        ],
+        "20386ece99e14b00a003": [
+          "Movement",
+          0
+        ],
+        "066c8e08500744dd8de0": [
+          "fertigeBloecke",
+          0
+        ],
+        "ec8faaa85dba4392961c": [
+          "Level",
+          0
+        ]
+      },
+      "lists": {},
+      "broadcasts": {
+        "c2dc996b385d4ddb8b1c": "MouseReady",
+        "203a4b23e9444fa2bcdb": "Vernichtung",
+        "de87a4bf66de43bca569": "NextLevel",
+        "9d3e90ceb27f4ee49b80": "Built"
+      },
+      "blocks": {},
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "92968ac16b2f0c3f7835a6dacd172c7b",
+          "name": "Forest",
+          "bitmapResolution": 2,
+          "md5ext": "92968ac16b2f0c3f7835a6dacd172c7b.png",
+          "dataFormat": "png",
+          "rotationCenterX": 480,
+          "rotationCenterY": 360
+        }
+      ],
+      "sounds": [],
+      "layerOrder": 0,
+      "tempo": 60,
+      "volume": 100,
+      "videoTransparency": 50,
+      "videoState": "on",
+      "textToSpeechLanguage": null
+    },
+    {
+      "isStage": false,
+      "name": "Mouse",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "191d424351cf49b8b469": {
+          "opcode": "event_whenflagclicked",
+          "next": "476ec0e6eda740af9e9f",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 0,
+          "y": 0
+        },
+        "445f40a1ef1f45f7b583": {
+          "opcode": "motion_goto_menu",
+          "next": null,
+          "parent": "e30859f3a5b04dfd9368",
+          "inputs": {},
+          "fields": {
+            "TO": [
+              "MouseHitbox",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "e30859f3a5b04dfd9368": {
+          "opcode": "motion_goto",
+          "next": null,
+          "parent": "476ec0e6eda740af9e9f",
+          "inputs": {
+            "TO": [
+              1,
+              "445f40a1ef1f45f7b583"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "476ec0e6eda740af9e9f": {
+          "opcode": "control_forever",
+          "next": null,
+          "parent": "191d424351cf49b8b469",
+          "inputs": {
+            "SUBSTACK": [
+              2,
+              "e30859f3a5b04dfd9368"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "b823ac27e37948e58679": {
+          "opcode": "event_whenflagclicked",
+          "next": "0155bb3e4443486b9c62",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 300,
+          "y": 0
+        },
+        "34b4a0e12a5e421ebb7b": {
+          "opcode": "sensing_keyoptions",
+          "next": null,
+          "parent": "03c0531cc7de4595a28c",
+          "inputs": {},
+          "fields": {
+            "KEY_OPTION": [
+              "d",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "03c0531cc7de4595a28c": {
+          "opcode": "sensing_keypressed",
+          "next": null,
+          "parent": "0675c5f445964fbf823d",
+          "inputs": {
+            "KEY_OPTION": [
+              1,
+              "34b4a0e12a5e421ebb7b"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "d671c0e756084d229d89": {
+          "opcode": "motion_pointindirection",
+          "next": null,
+          "parent": "0675c5f445964fbf823d",
+          "inputs": {
+            "DIRECTION": [
+              1,
+              [
+                4,
+                "90"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "0675c5f445964fbf823d": {
+          "opcode": "control_if",
+          "next": "0785bbc83ddc49938fe1",
+          "parent": "0155bb3e4443486b9c62",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "03c0531cc7de4595a28c"
+            ],
+            "SUBSTACK": [
+              2,
+              "d671c0e756084d229d89"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "cdcd2daa3cc1470e8ad3": {
+          "opcode": "sensing_keyoptions",
+          "next": null,
+          "parent": "868da98c56c64ac5836a",
+          "inputs": {},
+          "fields": {
+            "KEY_OPTION": [
+              "a",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "868da98c56c64ac5836a": {
+          "opcode": "sensing_keypressed",
+          "next": null,
+          "parent": "0785bbc83ddc49938fe1",
+          "inputs": {
+            "KEY_OPTION": [
+              1,
+              "cdcd2daa3cc1470e8ad3"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "712fbeea3aac4aa6a355": {
+          "opcode": "motion_pointindirection",
+          "next": null,
+          "parent": "0785bbc83ddc49938fe1",
+          "inputs": {
+            "DIRECTION": [
+              1,
+              [
+                4,
+                "270"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "0785bbc83ddc49938fe1": {
+          "opcode": "control_if",
+          "next": "17e701462c1c4f09b87e",
+          "parent": "0675c5f445964fbf823d",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "868da98c56c64ac5836a"
+            ],
+            "SUBSTACK": [
+              2,
+              "712fbeea3aac4aa6a355"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "d0751bb1ea60469aac7a": {
+          "opcode": "sensing_keyoptions",
+          "next": null,
+          "parent": "cd9aa0d208d049a58b4f",
+          "inputs": {},
+          "fields": {
+            "KEY_OPTION": [
+              "a",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "cd9aa0d208d049a58b4f": {
+          "opcode": "sensing_keypressed",
+          "next": null,
+          "parent": "13c6fd4e679d4a588253",
+          "inputs": {
+            "KEY_OPTION": [
+              1,
+              "d0751bb1ea60469aac7a"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "6f68f4fdbfbc4ab59945": {
+          "opcode": "sensing_keyoptions",
+          "next": null,
+          "parent": "adf06f8383cd4cbc9b03",
+          "inputs": {},
+          "fields": {
+            "KEY_OPTION": [
+              "d",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "adf06f8383cd4cbc9b03": {
+          "opcode": "sensing_keypressed",
+          "next": null,
+          "parent": "13c6fd4e679d4a588253",
+          "inputs": {
+            "KEY_OPTION": [
+              1,
+              "6f68f4fdbfbc4ab59945"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "13c6fd4e679d4a588253": {
+          "opcode": "operator_or",
+          "next": null,
+          "parent": "17e701462c1c4f09b87e",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "cd9aa0d208d049a58b4f"
+            ],
+            "OPERAND2": [
+              2,
+              "adf06f8383cd4cbc9b03"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "b56e0fe996db4a20a0b2": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "fd29a0b74e984e9c9eeb",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "Mouse1-a",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "8c7519c7aeb64121bd5d": {
+          "opcode": "control_wait",
+          "next": "341b5354f6034cad93d5",
+          "parent": "fd29a0b74e984e9c9eeb",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                4,
+                "0.01"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "639c05e740d141f5b8a8": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "341b5354f6034cad93d5",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "Mouse1-b",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "341b5354f6034cad93d5": {
+          "opcode": "looks_switchcostumeto",
+          "next": "5978f06f961f4820a831",
+          "parent": "8c7519c7aeb64121bd5d",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "639c05e740d141f5b8a8"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "5978f06f961f4820a831": {
+          "opcode": "control_wait",
+          "next": null,
+          "parent": "341b5354f6034cad93d5",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                4,
+                "0.01"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "fd29a0b74e984e9c9eeb": {
+          "opcode": "looks_switchcostumeto",
+          "next": "8c7519c7aeb64121bd5d",
+          "parent": "17e701462c1c4f09b87e",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "b56e0fe996db4a20a0b2"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "17e701462c1c4f09b87e": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "0785bbc83ddc49938fe1",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "13c6fd4e679d4a588253"
+            ],
+            "SUBSTACK": [
+              2,
+              "fd29a0b74e984e9c9eeb"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "0155bb3e4443486b9c62": {
+          "opcode": "control_forever",
+          "next": null,
+          "parent": "b823ac27e37948e58679",
+          "inputs": {
+            "SUBSTACK": [
+              2,
+              "0675c5f445964fbf823d"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "c5f76b65e30075c12d49ea8a8f7d6bad",
+          "name": "Mouse1-a",
+          "bitmapResolution": 1,
+          "md5ext": "c5f76b65e30075c12d49ea8a8f7d6bad.svg",
+          "dataFormat": "svg",
+          "rotationCenterX": 50,
+          "rotationCenterY": 27
+        },
+        {
+          "assetId": "8a7da35c473972f88896ca73b7df2188",
+          "name": "Mouse1-b",
+          "bitmapResolution": 1,
+          "md5ext": "8a7da35c473972f88896ca73b7df2188.svg",
+          "dataFormat": "svg",
+          "rotationCenterX": 65,
+          "rotationCenterY": 21
+        }
+      ],
+      "sounds": [],
+      "layerOrder": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "all around"
+    },
+    {
+      "isStage": false,
+      "name": "MouseHitbox",
+      "variables": {
+        "6a1851a6ea4e4904a54e": [
+          "velocityY",
+          0
+        ],
+        "1a1089a178374b838919": [
+          "grounded",
+          0
+        ]
+      },
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "2200bfd7146c429087b4": {
+          "opcode": "event_whenflagclicked",
+          "next": "235c81cada9b4c2d943c",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 0,
+          "y": 0
+        },
+        "d3c3060b38e148e49e93": {
+          "opcode": "data_showvariable",
+          "next": null,
+          "parent": "235c81cada9b4c2d943c",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Leben",
+              "c064892ee7b64f43beb9"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "235c81cada9b4c2d943c": {
+          "opcode": "data_setvariableto",
+          "next": "d3c3060b38e148e49e93",
+          "parent": "2200bfd7146c429087b4",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "3"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Leben",
+              "c064892ee7b64f43beb9"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "b82b53c9bb3e4f448490": {
+          "opcode": "event_whenflagclicked",
+          "next": "1d87fc2fd4ca413297a7",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 300,
+          "y": 0
+        },
+        "196dc544a5f14a08b991": {
+          "opcode": "data_hidevariable",
+          "next": null,
+          "parent": "1d87fc2fd4ca413297a7",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Movement",
+              "20386ece99e14b00a003"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "1d87fc2fd4ca413297a7": {
+          "opcode": "data_setvariableto",
+          "next": "196dc544a5f14a08b991",
+          "parent": "b82b53c9bb3e4f448490",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Movement",
+              "20386ece99e14b00a003"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "fdcfaa874cc64721bda3": {
+          "opcode": "event_whenflagclicked",
+          "next": "b55ef8ad244d4315b880",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 600,
+          "y": 0
+        },
+        "b55ef8ad244d4315b880": {
+          "opcode": "motion_gotoxy",
+          "next": "907b1e6b34f247debdcb",
+          "parent": "fdcfaa874cc64721bda3",
+          "inputs": {
+            "X": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "Y": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "907b1e6b34f247debdcb": {
+          "opcode": "event_broadcast",
+          "next": "82e9c5faed5543748956",
+          "parent": "b55ef8ad244d4315b880",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "MouseReady",
+                "c2dc996b385d4ddb8b1c"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "453c42eb67764f51a9d2": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "f7d4b73becbe42e592ca",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "_edge_",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "f7d4b73becbe42e592ca": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "49abcafc9b134b4eacf3",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "453c42eb67764f51a9d2"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "4e85bc54f68e4c53be8c": {
+          "opcode": "event_broadcast",
+          "next": "5122d0060f474c86a104",
+          "parent": "49abcafc9b134b4eacf3",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "Vernichtung",
+                "203a4b23e9444fa2bcdb"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "5122d0060f474c86a104": {
+          "opcode": "event_broadcast",
+          "next": "5972dd80509e4fe59f93",
+          "parent": "4e85bc54f68e4c53be8c",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "NextLevel",
+                "de87a4bf66de43bca569"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "5972dd80509e4fe59f93": {
+          "opcode": "data_changevariableby",
+          "next": "241c5309cfdd4a1dbb6f",
+          "parent": "5122d0060f474c86a104",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "-1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Leben",
+              "c064892ee7b64f43beb9"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "241c5309cfdd4a1dbb6f": {
+          "opcode": "data_changevariableby",
+          "next": "256123d89eda4791b2ac",
+          "parent": "5972dd80509e4fe59f93",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "-1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Movement",
+              "20386ece99e14b00a003"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "256123d89eda4791b2ac": {
+          "opcode": "data_changevariableby",
+          "next": null,
+          "parent": "241c5309cfdd4a1dbb6f",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "-1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Level",
+              "ec8faaa85dba4392961c"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "49abcafc9b134b4eacf3": {
+          "opcode": "control_if",
+          "next": "9150a462bf0340dc9df3",
+          "parent": "82e9c5faed5543748956",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "f7d4b73becbe42e592ca"
+            ],
+            "SUBSTACK": [
+              2,
+              "4e85bc54f68e4c53be8c"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "abb111ad64b042948bac": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "60d97d9b88104beb9972",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Leben",
+              "c064892ee7b64f43beb9"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "60d97d9b88104beb9972": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "9150a462bf0340dc9df3",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "abb111ad64b042948bac"
+            ],
+            "OPERAND2": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "62b00315602240249032": {
+          "opcode": "control_stop",
+          "next": null,
+          "parent": "9150a462bf0340dc9df3",
+          "inputs": {},
+          "fields": {
+            "STOP_OPTION": [
+              "all",
+              null
+            ]
+          },
+          "shadow": false,
+          "topLevel": false,
+          "mutation": {
+            "tagName": "mutation",
+            "children": [],
+            "hasnext": "false"
+          }
+        },
+        "9150a462bf0340dc9df3": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "49abcafc9b134b4eacf3",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "60d97d9b88104beb9972"
+            ],
+            "SUBSTACK": [
+              2,
+              "62b00315602240249032"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "82e9c5faed5543748956": {
+          "opcode": "control_forever",
+          "next": null,
+          "parent": "907b1e6b34f247debdcb",
+          "inputs": {
+            "SUBSTACK": [
+              2,
+              "49abcafc9b134b4eacf3"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ada3c848844c4f05b29f": {
+          "opcode": "event_whenbroadcastreceived",
+          "next": "c4c0bc5be1b0405cb593",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "BROADCAST_OPTION": [
+              "NextLevel",
+              "de87a4bf66de43bca569"
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 900,
+          "y": 0
+        },
+        "c4c0bc5be1b0405cb593": {
+          "opcode": "motion_gotoxy",
+          "next": "9c62baac9d0944baa2d9",
+          "parent": "ada3c848844c4f05b29f",
+          "inputs": {
+            "X": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "Y": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "9c62baac9d0944baa2d9": {
+          "opcode": "event_broadcast",
+          "next": null,
+          "parent": "c4c0bc5be1b0405cb593",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "MouseReady",
+                "c2dc996b385d4ddb8b1c"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "2cc129ba2d574a639d72": {
+          "opcode": "event_whenbroadcastreceived",
+          "next": "7fb091a6488c4ddcace6",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "BROADCAST_OPTION": [
+              "Built",
+              "9d3e90ceb27f4ee49b80"
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 1200,
+          "y": 0
+        },
+        "7fb091a6488c4ddcace6": {
+          "opcode": "looks_seteffectto",
+          "next": "eb55bd2e83a34266a1e1",
+          "parent": "2cc129ba2d574a639d72",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "100"
+              ]
+            ]
+          },
+          "fields": {
+            "EFFECT": [
+              "GHOST",
+              null
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ef28478236364f5192dd": {
+          "opcode": "data_hidevariable",
+          "next": "e4ecdcf0ec6d419d8ce9",
+          "parent": "eb55bd2e83a34266a1e1",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "velocityY",
+              "6a1851a6ea4e4904a54e"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "eb55bd2e83a34266a1e1": {
+          "opcode": "data_setvariableto",
+          "next": "ef28478236364f5192dd",
+          "parent": "7fb091a6488c4ddcace6",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "velocityY",
+              "6a1851a6ea4e4904a54e"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "f0ebaf831efd4e728cde": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "e4ecdcf0ec6d419d8ce9",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "4747e4a27dde45269db5": {
+          "opcode": "data_hidevariable",
+          "next": "e77d6626fe174316ba70",
+          "parent": "e4ecdcf0ec6d419d8ce9",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "grounded",
+              "1a1089a178374b838919"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "e4ecdcf0ec6d419d8ce9": {
+          "opcode": "data_setvariableto",
+          "next": "4747e4a27dde45269db5",
+          "parent": "ef28478236364f5192dd",
+          "inputs": {
+            "VALUE": [
+              2,
+              "f0ebaf831efd4e728cde"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "grounded",
+              "1a1089a178374b838919"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "d92dda1d6405420d86fd": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "2c60cb9ba87c4ed4b0e4",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Movement",
+              "20386ece99e14b00a003"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "2c60cb9ba87c4ed4b0e4": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "97f3125d0b4143a695f7",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "d92dda1d6405420d86fd"
+            ],
+            "OPERAND2": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ef52a99560a249708e37": {
+          "opcode": "sensing_keyoptions",
+          "next": null,
+          "parent": "14cde2341be4495887a3",
+          "inputs": {},
+          "fields": {
+            "KEY_OPTION": [
+              "a",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "14cde2341be4495887a3": {
+          "opcode": "sensing_keypressed",
+          "next": null,
+          "parent": "575cf448271e4d07ab34",
+          "inputs": {
+            "KEY_OPTION": [
+              1,
+              "ef52a99560a249708e37"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "bd73b36a7a194e22900c": {
+          "opcode": "motion_pointindirection",
+          "next": "a20f95a118114b6e899c",
+          "parent": "575cf448271e4d07ab34",
+          "inputs": {
+            "DIRECTION": [
+              1,
+              [
+                4,
+                "270"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "f3034a0959434509a558": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "a20f95a118114b6e899c",
+          "inputs": {
+            "NUM1": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "a20f95a118114b6e899c": {
+          "opcode": "motion_changexby",
+          "next": "2a3e930b241847e4b8f7",
+          "parent": "bd73b36a7a194e22900c",
+          "inputs": {
+            "DX": [
+              2,
+              "f3034a0959434509a558"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "a24c1887ce91423e85a0": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "74db1f0a03e747de8b96",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Block",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "74db1f0a03e747de8b96": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "2a3e930b241847e4b8f7",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "a24c1887ce91423e85a0"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "96ec1da61eb54ac0a106": {
+          "opcode": "motion_changexby",
+          "next": null,
+          "parent": "2a3e930b241847e4b8f7",
+          "inputs": {
+            "DX": [
+              1,
+              [
+                4,
+                "5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "2a3e930b241847e4b8f7": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "a20f95a118114b6e899c",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "74db1f0a03e747de8b96"
+            ],
+            "SUBSTACK": [
+              2,
+              "96ec1da61eb54ac0a106"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "575cf448271e4d07ab34": {
+          "opcode": "control_if",
+          "next": "178e17207b724ed9b459",
+          "parent": "97f3125d0b4143a695f7",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "14cde2341be4495887a3"
+            ],
+            "SUBSTACK": [
+              2,
+              "bd73b36a7a194e22900c"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "5dbeab9c74cf4185b3a9": {
+          "opcode": "sensing_keyoptions",
+          "next": null,
+          "parent": "a67e86405eec4df4bffb",
+          "inputs": {},
+          "fields": {
+            "KEY_OPTION": [
+              "d",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "a67e86405eec4df4bffb": {
+          "opcode": "sensing_keypressed",
+          "next": null,
+          "parent": "178e17207b724ed9b459",
+          "inputs": {
+            "KEY_OPTION": [
+              1,
+              "5dbeab9c74cf4185b3a9"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "cab48edbc6c84716a38e": {
+          "opcode": "motion_pointindirection",
+          "next": "9e9495f29b3a41d78de3",
+          "parent": "178e17207b724ed9b459",
+          "inputs": {
+            "DIRECTION": [
+              1,
+              [
+                4,
+                "90"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "9e9495f29b3a41d78de3": {
+          "opcode": "motion_changexby",
+          "next": "bb6dc1b9bc7246f492cc",
+          "parent": "cab48edbc6c84716a38e",
+          "inputs": {
+            "DX": [
+              1,
+              [
+                4,
+                "5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "9153b89a11d547b98320": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "a4361051663840f19001",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Block",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "a4361051663840f19001": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "bb6dc1b9bc7246f492cc",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "9153b89a11d547b98320"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "9ba39fbe3c674856b307": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "5e1f3d5fbd4c48bb8913",
+          "inputs": {
+            "NUM1": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "5e1f3d5fbd4c48bb8913": {
+          "opcode": "motion_changexby",
+          "next": null,
+          "parent": "bb6dc1b9bc7246f492cc",
+          "inputs": {
+            "DX": [
+              2,
+              "9ba39fbe3c674856b307"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "bb6dc1b9bc7246f492cc": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "9e9495f29b3a41d78de3",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "a4361051663840f19001"
+            ],
+            "SUBSTACK": [
+              2,
+              "5e1f3d5fbd4c48bb8913"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "178e17207b724ed9b459": {
+          "opcode": "control_if",
+          "next": "2397d81ca8764240bb42",
+          "parent": "575cf448271e4d07ab34",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "a67e86405eec4df4bffb"
+            ],
+            "SUBSTACK": [
+              2,
+              "cab48edbc6c84716a38e"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ed24b0e969424b1fb2bb": {
+          "opcode": "sensing_keyoptions",
+          "next": null,
+          "parent": "01ae0a90fe134289b9bc",
+          "inputs": {},
+          "fields": {
+            "KEY_OPTION": [
+              "space",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "01ae0a90fe134289b9bc": {
+          "opcode": "sensing_keypressed",
+          "next": null,
+          "parent": "8fd360c1d5d743a1b691",
+          "inputs": {
+            "KEY_OPTION": [
+              1,
+              "ed24b0e969424b1fb2bb"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "a693444bb5c647e58d9b": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "c5a7ecf087844db9909e",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "grounded",
+              "1a1089a178374b838919"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "f103eee727c14fb6bb5c": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "c5a7ecf087844db9909e",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "c5a7ecf087844db9909e": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "8fd360c1d5d743a1b691",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "a693444bb5c647e58d9b"
+            ],
+            "OPERAND2": [
+              2,
+              "f103eee727c14fb6bb5c"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "8fd360c1d5d743a1b691": {
+          "opcode": "operator_and",
+          "next": null,
+          "parent": "2397d81ca8764240bb42",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "01ae0a90fe134289b9bc"
+            ],
+            "OPERAND2": [
+              2,
+              "c5a7ecf087844db9909e"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "e95749946e154c1daee8": {
+          "opcode": "data_setvariableto",
+          "next": "c48104b6b7724ae4b51d",
+          "parent": "2397d81ca8764240bb42",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "14"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "velocityY",
+              "6a1851a6ea4e4904a54e"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "053647f50d5c437bbeda": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "c48104b6b7724ae4b51d",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "c48104b6b7724ae4b51d": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "e95749946e154c1daee8",
+          "inputs": {
+            "VALUE": [
+              2,
+              "053647f50d5c437bbeda"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "grounded",
+              "1a1089a178374b838919"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "2397d81ca8764240bb42": {
+          "opcode": "control_if",
+          "next": "bb6a44ae96db4d878df9",
+          "parent": "178e17207b724ed9b459",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "8fd360c1d5d743a1b691"
+            ],
+            "SUBSTACK": [
+              2,
+              "e95749946e154c1daee8"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "dc88afbb365642f79d70": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "57a19f0cf85047bdb87c",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "velocityY",
+              "6a1851a6ea4e4904a54e"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "57a19f0cf85047bdb87c": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "bb6a44ae96db4d878df9",
+          "inputs": {
+            "NUM1": [
+              2,
+              "dc88afbb365642f79d70"
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "bb6a44ae96db4d878df9": {
+          "opcode": "data_setvariableto",
+          "next": "9d947f4b36b44e5bb503",
+          "parent": "2397d81ca8764240bb42",
+          "inputs": {
+            "VALUE": [
+              2,
+              "57a19f0cf85047bdb87c"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "velocityY",
+              "6a1851a6ea4e4904a54e"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "aeab7019b8d84c57a446": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "868e77e7b13143faa944",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "velocityY",
+              "6a1851a6ea4e4904a54e"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "49036932d9f245fda6f1": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "868e77e7b13143faa944",
+          "inputs": {
+            "NUM1": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "12"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "868e77e7b13143faa944": {
+          "opcode": "operator_lt",
+          "next": null,
+          "parent": "9d947f4b36b44e5bb503",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "aeab7019b8d84c57a446"
+            ],
+            "OPERAND2": [
+              2,
+              "49036932d9f245fda6f1"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "f505edbd6a6f4627b79d": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "51e294fdc3ca4f77bbdc",
+          "inputs": {
+            "NUM1": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "12"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "51e294fdc3ca4f77bbdc": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "9d947f4b36b44e5bb503",
+          "inputs": {
+            "VALUE": [
+              2,
+              "f505edbd6a6f4627b79d"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "velocityY",
+              "6a1851a6ea4e4904a54e"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "9d947f4b36b44e5bb503": {
+          "opcode": "control_if",
+          "next": "6e91df5877234280bddc",
+          "parent": "bb6a44ae96db4d878df9",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "868e77e7b13143faa944"
+            ],
+            "SUBSTACK": [
+              2,
+              "51e294fdc3ca4f77bbdc"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ad5c19358c544784a4ed": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "6e91df5877234280bddc",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "velocityY",
+              "6a1851a6ea4e4904a54e"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "6e91df5877234280bddc": {
+          "opcode": "motion_changeyby",
+          "next": "21dd7b2cd5ae4fba97e0",
+          "parent": "9d947f4b36b44e5bb503",
+          "inputs": {
+            "DY": [
+              2,
+              "ad5c19358c544784a4ed"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "a1785a3ec16d4605a566": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "ed49d20e400a4359a445",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Block",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ed49d20e400a4359a445": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "21dd7b2cd5ae4fba97e0",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "a1785a3ec16d4605a566"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "c269600d4361485e9570": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "62f08f101e3c4396b299",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "velocityY",
+              "6a1851a6ea4e4904a54e"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "62f08f101e3c4396b299": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "c1b6a77f1e6d4c44b616",
+          "inputs": {
+            "NUM1": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "NUM2": [
+              2,
+              "c269600d4361485e9570"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "c1b6a77f1e6d4c44b616": {
+          "opcode": "motion_changeyby",
+          "next": "1ec0fc60bade425585d6",
+          "parent": "21dd7b2cd5ae4fba97e0",
+          "inputs": {
+            "DY": [
+              2,
+              "62f08f101e3c4396b299"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "1ec0fc60bade425585d6": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "c1b6a77f1e6d4c44b616",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "velocityY",
+              "6a1851a6ea4e4904a54e"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "21dd7b2cd5ae4fba97e0": {
+          "opcode": "control_if",
+          "next": "3cc70d6e80864fbdb88b",
+          "parent": "6e91df5877234280bddc",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "ed49d20e400a4359a445"
+            ],
+            "SUBSTACK": [
+              2,
+              "c1b6a77f1e6d4c44b616"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ea891cb626f446078e36": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "3cc70d6e80864fbdb88b",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "3cc70d6e80864fbdb88b": {
+          "opcode": "data_setvariableto",
+          "next": "833f2246e8734cbc8a48",
+          "parent": "21dd7b2cd5ae4fba97e0",
+          "inputs": {
+            "VALUE": [
+              2,
+              "ea891cb626f446078e36"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "grounded",
+              "1a1089a178374b838919"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "87c0132bfa384d6382b8": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "833f2246e8734cbc8a48",
+          "inputs": {
+            "NUM1": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "833f2246e8734cbc8a48": {
+          "opcode": "motion_changeyby",
+          "next": "a5fbf79492ae498f8429",
+          "parent": "3cc70d6e80864fbdb88b",
+          "inputs": {
+            "DY": [
+              2,
+              "87c0132bfa384d6382b8"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ddc5ce7756684ccb8092": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "7b69b790f5fd4f60b444",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Block",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "7b69b790f5fd4f60b444": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "a5fbf79492ae498f8429",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "ddc5ce7756684ccb8092"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "71bc0626b30a4328b838": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "97195fdcffc640be9ea3",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "97195fdcffc640be9ea3": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "a5fbf79492ae498f8429",
+          "inputs": {
+            "VALUE": [
+              2,
+              "71bc0626b30a4328b838"
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "grounded",
+              "1a1089a178374b838919"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "a5fbf79492ae498f8429": {
+          "opcode": "control_if",
+          "next": "e88d80b06afd413680c3",
+          "parent": "833f2246e8734cbc8a48",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "7b69b790f5fd4f60b444"
+            ],
+            "SUBSTACK": [
+              2,
+              "97195fdcffc640be9ea3"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "e88d80b06afd413680c3": {
+          "opcode": "motion_changeyby",
+          "next": null,
+          "parent": "a5fbf79492ae498f8429",
+          "inputs": {
+            "DY": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "97f3125d0b4143a695f7": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "e77d6626fe174316ba70",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "2c60cb9ba87c4ed4b0e4"
+            ],
+            "SUBSTACK": [
+              2,
+              "575cf448271e4d07ab34"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "e77d6626fe174316ba70": {
+          "opcode": "control_forever",
+          "next": null,
+          "parent": "4747e4a27dde45269db5",
+          "inputs": {
+            "SUBSTACK": [
+              2,
+              "97f3125d0b4143a695f7"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "78623e8b1e3c2cebf9dbb7aa02c8b78c",
+          "name": "Hitbox",
+          "bitmapResolution": 1,
+          "md5ext": "78623e8b1e3c2cebf9dbb7aa02c8b78c.svg",
+          "dataFormat": "svg",
+          "rotationCenterX": 16,
+          "rotationCenterY": 24
+        }
+      ],
+      "sounds": [],
+      "layerOrder": 2,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "all around"
+    },
+    {
+      "isStage": false,
+      "name": "Block",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "3e52aab8b11f4271b544": {
+          "opcode": "event_whenflagclicked",
+          "next": "54032f047b274de58af1",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 0,
+          "y": 0
+        },
+        "a54854d8bd63438e9b78": {
+          "opcode": "data_hidevariable",
+          "next": null,
+          "parent": "54032f047b274de58af1",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "fertigeBloecke",
+              "066c8e08500744dd8de0"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "54032f047b274de58af1": {
+          "opcode": "data_setvariableto",
+          "next": "a54854d8bd63438e9b78",
+          "parent": "3e52aab8b11f4271b544",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "fertigeBloecke",
+              "066c8e08500744dd8de0"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false,
+          "comment": "ba50c9c17c67486ebbfc"
+        },
+        "1febdb2b5b18472987f8": {
+          "opcode": "event_whenbroadcastreceived",
+          "next": "4fde9823d3b84ec0bec5",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "BROADCAST_OPTION": [
+              "MouseReady",
+              "c2dc996b385d4ddb8b1c"
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 300,
+          "y": 0
+        },
+        "4fde9823d3b84ec0bec5": {
+          "opcode": "data_setvariableto",
+          "next": "fb7a09aaf54c4c988c88",
+          "parent": "1febdb2b5b18472987f8",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "fertigeBloecke",
+              "066c8e08500744dd8de0"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "9a543af986dd4b5b8acc": {
+          "opcode": "motion_goto_menu",
+          "next": null,
+          "parent": "fb7a09aaf54c4c988c88",
+          "inputs": {},
+          "fields": {
+            "TO": [
+              "MouseHitbox",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "fb7a09aaf54c4c988c88": {
+          "opcode": "motion_goto",
+          "next": "ad04c0f622c24518a19f",
+          "parent": "4fde9823d3b84ec0bec5",
+          "inputs": {
+            "TO": [
+              1,
+              "9a543af986dd4b5b8acc"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "db5e51f5f2854e1e94be": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "ad04c0f622c24518a19f",
+          "inputs": {
+            "NUM1": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "50"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ad04c0f622c24518a19f": {
+          "opcode": "motion_changeyby",
+          "next": "563dcf381dc74635a191",
+          "parent": "fb7a09aaf54c4c988c88",
+          "inputs": {
+            "DY": [
+              2,
+              "db5e51f5f2854e1e94be"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false,
+          "comment": "6ed171442e44497ab0d7"
+        },
+        "edb025c8decc4fa9acec": {
+          "opcode": "control_create_clone_of_menu",
+          "next": null,
+          "parent": "e72cf94ba9fa45fa8a2e",
+          "inputs": {},
+          "fields": {
+            "CLONE_OPTION": [
+              "Block",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "e72cf94ba9fa45fa8a2e": {
+          "opcode": "control_create_clone_of",
+          "next": null,
+          "parent": "563dcf381dc74635a191",
+          "inputs": {
+            "CLONE_OPTION": [
+              1,
+              "edb025c8decc4fa9acec"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "563dcf381dc74635a191": {
+          "opcode": "control_repeat",
+          "next": "412761ce881a4654a21b",
+          "parent": "ad04c0f622c24518a19f",
+          "inputs": {
+            "TIMES": [
+              1,
+              [
+                4,
+                "4"
+              ]
+            ],
+            "SUBSTACK": [
+              2,
+              "e72cf94ba9fa45fa8a2e"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "20457ff616f4453da272": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "69dc9ba88f204d0ea455",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "fertigeBloecke",
+              "066c8e08500744dd8de0"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "69dc9ba88f204d0ea455": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "412761ce881a4654a21b",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "20457ff616f4453da272"
+            ],
+            "OPERAND2": [
+              1,
+              [
+                4,
+                "4"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "412761ce881a4654a21b": {
+          "opcode": "control_wait_until",
+          "next": "1b7ec4657e834b1c88dc",
+          "parent": "563dcf381dc74635a191",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "69dc9ba88f204d0ea455"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "1b7ec4657e834b1c88dc": {
+          "opcode": "data_changevariableby",
+          "next": "5d7dc19a93254f90adab",
+          "parent": "412761ce881a4654a21b",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Movement",
+              "20386ece99e14b00a003"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "5d7dc19a93254f90adab": {
+          "opcode": "event_broadcast",
+          "next": null,
+          "parent": "1b7ec4657e834b1c88dc",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "Built",
+                "9d3e90ceb27f4ee49b80"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ff6e1fbf2c8a4347ba4e": {
+          "opcode": "event_whenbroadcastreceived",
+          "next": "d1adacfa2f6d446aaf6d",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "BROADCAST_OPTION": [
+              "Vernichtung",
+              "203a4b23e9444fa2bcdb"
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 600,
+          "y": 0
+        },
+        "d1adacfa2f6d446aaf6d": {
+          "opcode": "control_delete_this_clone",
+          "next": null,
+          "parent": "ff6e1fbf2c8a4347ba4e",
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "5c4c535f59fb41f1a26b": {
+          "opcode": "control_start_as_clone",
+          "next": "35b80ac7ad6e4cd48fa7",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 900,
+          "y": 0
+        },
+        "35b80ac7ad6e4cd48fa7": {
+          "opcode": "looks_setsizeto",
+          "next": "9828bb4eaffe445f8951",
+          "parent": "5c4c535f59fb41f1a26b",
+          "inputs": {
+            "SIZE": [
+              1,
+              [
+                4,
+                "200"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "48f4e1eba9fc4856b218": {
+          "opcode": "motion_goto_menu",
+          "next": null,
+          "parent": "9828bb4eaffe445f8951",
+          "inputs": {},
+          "fields": {
+            "TO": [
+              "_random_",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "9828bb4eaffe445f8951": {
+          "opcode": "motion_goto",
+          "next": "34b1d37e52964b71830e",
+          "parent": "35b80ac7ad6e4cd48fa7",
+          "inputs": {
+            "TO": [
+              1,
+              "48f4e1eba9fc4856b218"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "e307c9016f854dfd9403": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "f825f038cfa6491482e5",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Block",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "f825f038cfa6491482e5": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "ffe58fdda0754a73b30d",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "e307c9016f854dfd9403"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "63561cff6f724506add7": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "ffe58fdda0754a73b30d",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ffe58fdda0754a73b30d": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "834400c963e242e797a6",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "f825f038cfa6491482e5"
+            ],
+            "OPERAND2": [
+              2,
+              "63561cff6f724506add7"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "fe664e3295434c7b98f3": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "5a4e4b33ea36437bbce3",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "_edge_",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "5a4e4b33ea36437bbce3": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "a595e596aeff448395b8",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "fe664e3295434c7b98f3"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "cee28e2175ad4bdc8ce5": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "a595e596aeff448395b8",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "a595e596aeff448395b8": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "834400c963e242e797a6",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "5a4e4b33ea36437bbce3"
+            ],
+            "OPERAND2": [
+              2,
+              "cee28e2175ad4bdc8ce5"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "834400c963e242e797a6": {
+          "opcode": "operator_and",
+          "next": null,
+          "parent": "042d01298f994808a419",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "ffe58fdda0754a73b30d"
+            ],
+            "OPERAND2": [
+              2,
+              "a595e596aeff448395b8"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "bfcb3682d2064198b54f": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "67e442768e6740b58da1",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "MouseHitbox",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "67e442768e6740b58da1": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "bedd195ddef842f594a0",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "bfcb3682d2064198b54f"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ecd8251055df4b5db9b2": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "bedd195ddef842f594a0",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "bedd195ddef842f594a0": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "042d01298f994808a419",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "67e442768e6740b58da1"
+            ],
+            "OPERAND2": [
+              2,
+              "ecd8251055df4b5db9b2"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "042d01298f994808a419": {
+          "opcode": "operator_and",
+          "next": null,
+          "parent": "e9aafbc903d346d784b6",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "834400c963e242e797a6"
+            ],
+            "OPERAND2": [
+              2,
+              "bedd195ddef842f594a0"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "11241a5703fd45e090a4": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "b9c49bcc1b2346d1aec4",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Finish",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "b9c49bcc1b2346d1aec4": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "48b29ce3daeb4237bc8e",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "11241a5703fd45e090a4"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "9b9ac66e466c4f90b654": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "48b29ce3daeb4237bc8e",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "48b29ce3daeb4237bc8e": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "e9aafbc903d346d784b6",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "b9c49bcc1b2346d1aec4"
+            ],
+            "OPERAND2": [
+              2,
+              "9b9ac66e466c4f90b654"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "e9aafbc903d346d784b6": {
+          "opcode": "operator_and",
+          "next": null,
+          "parent": "34b1d37e52964b71830e",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "042d01298f994808a419"
+            ],
+            "OPERAND2": [
+              2,
+              "48b29ce3daeb4237bc8e"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "b2b99bf194aa45cf836a": {
+          "opcode": "motion_goto_menu",
+          "next": null,
+          "parent": "582fbab2bdc24cababc7",
+          "inputs": {},
+          "fields": {
+            "TO": [
+              "_random_",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "582fbab2bdc24cababc7": {
+          "opcode": "motion_goto",
+          "next": null,
+          "parent": "34b1d37e52964b71830e",
+          "inputs": {
+            "TO": [
+              1,
+              "b2b99bf194aa45cf836a"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "34b1d37e52964b71830e": {
+          "opcode": "control_repeat_until",
+          "next": "462c83fb221a4ca8baf6",
+          "parent": "9828bb4eaffe445f8951",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "e9aafbc903d346d784b6"
+            ],
+            "SUBSTACK": [
+              2,
+              "582fbab2bdc24cababc7"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "462c83fb221a4ca8baf6": {
+          "opcode": "looks_setsizeto",
+          "next": "873db9cca6e54412a45d",
+          "parent": "34b1d37e52964b71830e",
+          "inputs": {
+            "SIZE": [
+              1,
+              [
+                4,
+                "100"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false,
+          "comment": "62a9e62435d9417a95d1"
+        },
+        "873db9cca6e54412a45d": {
+          "opcode": "data_changevariableby",
+          "next": null,
+          "parent": "462c83fb221a4ca8baf6",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "fertigeBloecke",
+              "066c8e08500744dd8de0"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {
+        "ba50c9c17c67486ebbfc": {
+          "blockId": "54032f047b274de58af1",
+          "x": 176,
+          "y": 48,
+          "width": 280,
+          "height": 100,
+          "minimized": false,
+          "text": "Der Aufbau beginnt erst, wenn die Hitbox ihre Startposition erreicht hat."
+        },
+        "6ed171442e44497ab0d7": {
+          "blockId": "ad04c0f622c24518a19f",
+          "x": 476,
+          "y": 144,
+          "width": 280,
+          "height": 100,
+          "minimized": false,
+          "text": "Erst danach die vier zusätzlichen Blöcke erzeugen."
+        },
+        "62a9e62435d9417a95d1": {
+          "blockId": "462c83fb221a4ca8baf6",
+          "x": 1076,
+          "y": 192,
+          "width": 280,
+          "height": 100,
+          "minimized": false,
+          "text": "Platzierung abgeschlossen"
+        }
+      },
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "5021f6b7d166873ef0711c4d4a351912",
+          "name": "Button3-a",
+          "bitmapResolution": 1,
+          "md5ext": "5021f6b7d166873ef0711c4d4a351912.svg",
+          "dataFormat": "svg",
+          "rotationCenterX": 72,
+          "rotationCenterY": 72
+        }
+      ],
+      "sounds": [],
+      "layerOrder": 3,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "all around"
+    },
+    {
+      "isStage": false,
+      "name": "Finish",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "80433044fd0f4c189cc2": {
+          "opcode": "procedures_prototype",
+          "next": null,
+          "parent": "c41527559ac84d028988",
+          "inputs": {},
+          "fields": {},
+          "shadow": true,
+          "topLevel": false,
+          "mutation": {
+            "tagName": "mutation",
+            "children": [],
+            "proccode": "startTp",
+            "argumentids": "[]",
+            "argumentnames": "[]",
+            "argumentdefaults": "[]",
+            "warp": "false"
+          }
+        },
+        "c41527559ac84d028988": {
+          "opcode": "procedures_definition",
+          "next": "8b8598dc48e248fc95d3",
+          "parent": null,
+          "inputs": {
+            "custom_block": [
+              1,
+              "80433044fd0f4c189cc2"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 0,
+          "y": -300
+        },
+        "e3e566310b0743559f4f": {
+          "opcode": "motion_goto_menu",
+          "next": null,
+          "parent": "8b8598dc48e248fc95d3",
+          "inputs": {},
+          "fields": {
+            "TO": [
+              "_random_",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "8b8598dc48e248fc95d3": {
+          "opcode": "motion_goto",
+          "next": "49d8a7cfc36646b787b6",
+          "parent": "c41527559ac84d028988",
+          "inputs": {
+            "TO": [
+              1,
+              "e3e566310b0743559f4f"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "437915cd8c2b4b0e8f2d": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "e539a455e9314f2fbf9a",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Block",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "e539a455e9314f2fbf9a": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "5c84e88488a643f185e0",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "437915cd8c2b4b0e8f2d"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "592d0f2408be44c7be02": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "5c84e88488a643f185e0",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "5c84e88488a643f185e0": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "3d3e18d04d9841518a61",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "e539a455e9314f2fbf9a"
+            ],
+            "OPERAND2": [
+              2,
+              "592d0f2408be44c7be02"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "0f027fa7bc1a4ffc96d2": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "f236a2c2ec8f4367906d",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "_edge_",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "f236a2c2ec8f4367906d": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "cb7f3556899a447994b8",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "0f027fa7bc1a4ffc96d2"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "8b10b6227fc642099a20": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "cb7f3556899a447994b8",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "cb7f3556899a447994b8": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "3d3e18d04d9841518a61",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "f236a2c2ec8f4367906d"
+            ],
+            "OPERAND2": [
+              2,
+              "8b10b6227fc642099a20"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "3d3e18d04d9841518a61": {
+          "opcode": "operator_and",
+          "next": null,
+          "parent": "f2e92d30e12b466da050",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "5c84e88488a643f185e0"
+            ],
+            "OPERAND2": [
+              2,
+              "cb7f3556899a447994b8"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "1819cea414d1472b8db9": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "b47d63e496c249b39d2e",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "MouseHitbox",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "b47d63e496c249b39d2e": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "8fea4852574546d09b49",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "1819cea414d1472b8db9"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "7138bc6b7e9d43b58bc0": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "8fea4852574546d09b49",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "8fea4852574546d09b49": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "f2e92d30e12b466da050",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "b47d63e496c249b39d2e"
+            ],
+            "OPERAND2": [
+              2,
+              "7138bc6b7e9d43b58bc0"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "f2e92d30e12b466da050": {
+          "opcode": "operator_and",
+          "next": null,
+          "parent": "e6ebe46e5d994d8698dc",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "3d3e18d04d9841518a61"
+            ],
+            "OPERAND2": [
+              2,
+              "8fea4852574546d09b49"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "d45e45bf257e4e3fbd4e": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "eeadadecf36746149f89",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Finish",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "eeadadecf36746149f89": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "47c05348092c4ecea6ee",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "d45e45bf257e4e3fbd4e"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "89e7a62da7a8420b9a31": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "47c05348092c4ecea6ee",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "47c05348092c4ecea6ee": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "e6ebe46e5d994d8698dc",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "eeadadecf36746149f89"
+            ],
+            "OPERAND2": [
+              2,
+              "89e7a62da7a8420b9a31"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "e6ebe46e5d994d8698dc": {
+          "opcode": "operator_and",
+          "next": null,
+          "parent": "49d8a7cfc36646b787b6",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "f2e92d30e12b466da050"
+            ],
+            "OPERAND2": [
+              2,
+              "47c05348092c4ecea6ee"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "efef2029b40d47429247": {
+          "opcode": "motion_goto_menu",
+          "next": null,
+          "parent": "46dc2a86e45241239561",
+          "inputs": {},
+          "fields": {
+            "TO": [
+              "_random_",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "46dc2a86e45241239561": {
+          "opcode": "motion_goto",
+          "next": null,
+          "parent": "49d8a7cfc36646b787b6",
+          "inputs": {
+            "TO": [
+              1,
+              "efef2029b40d47429247"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "49d8a7cfc36646b787b6": {
+          "opcode": "control_repeat_until",
+          "next": null,
+          "parent": "8b8598dc48e248fc95d3",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "e6ebe46e5d994d8698dc"
+            ],
+            "SUBSTACK": [
+              2,
+              "46dc2a86e45241239561"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "c13db39144164546b0c3": {
+          "opcode": "event_whenflagclicked",
+          "next": "a992350e32af4aacac2a",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 0,
+          "y": 0
+        },
+        "15e4864dd51e4bf5acc6": {
+          "opcode": "data_showvariable",
+          "next": null,
+          "parent": "a992350e32af4aacac2a",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Level",
+              "ec8faaa85dba4392961c"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "a992350e32af4aacac2a": {
+          "opcode": "data_setvariableto",
+          "next": "15e4864dd51e4bf5acc6",
+          "parent": "c13db39144164546b0c3",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Level",
+              "ec8faaa85dba4392961c"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "4208a7b19bcf492fa5c9": {
+          "opcode": "event_whenflagclicked",
+          "next": "bde4b1d1ea3847dfad99",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 300,
+          "y": 0
+        },
+        "bde4b1d1ea3847dfad99": {
+          "opcode": "data_setvariableto",
+          "next": "4c22ebee96b247249ce2",
+          "parent": "4208a7b19bcf492fa5c9",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Level",
+              "ec8faaa85dba4392961c"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "4c22ebee96b247249ce2": {
+          "opcode": "procedures_call",
+          "next": null,
+          "parent": "bde4b1d1ea3847dfad99",
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": false,
+          "mutation": {
+            "tagName": "mutation",
+            "children": [],
+            "proccode": "startTp",
+            "argumentids": "[]",
+            "warp": "false"
+          }
+        },
+        "5e8b214763134682a6c7": {
+          "opcode": "event_whenflagclicked",
+          "next": "537038c83eb6437bb0cf",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 600,
+          "y": 0
+        },
+        "73a20cc4da534d72be79": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "84205a0950fd4bf48b42",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Mouse",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "84205a0950fd4bf48b42": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "657475128c7744db83d2",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "73a20cc4da534d72be79"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "7afb0f96c26041aa8469": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "d3693ee6449f4f5ab2de",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "Movement",
+              "20386ece99e14b00a003"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "d3693ee6449f4f5ab2de": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "657475128c7744db83d2",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "7afb0f96c26041aa8469"
+            ],
+            "OPERAND2": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "657475128c7744db83d2": {
+          "opcode": "operator_and",
+          "next": null,
+          "parent": "9ce795233582431cb8e7",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "84205a0950fd4bf48b42"
+            ],
+            "OPERAND2": [
+              2,
+              "d3693ee6449f4f5ab2de"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "d5859f8789ad47f7990c": {
+          "opcode": "event_broadcast",
+          "next": "0e58b6830cd0465aad69",
+          "parent": "9ce795233582431cb8e7",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "Vernichtung",
+                "203a4b23e9444fa2bcdb"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "0e58b6830cd0465aad69": {
+          "opcode": "event_broadcast",
+          "next": "c103af0490b34370804a",
+          "parent": "d5859f8789ad47f7990c",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "NextLevel",
+                "de87a4bf66de43bca569"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "c103af0490b34370804a": {
+          "opcode": "data_changevariableby",
+          "next": "ce81de2272af4eccaec5",
+          "parent": "0e58b6830cd0465aad69",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "-1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Movement",
+              "20386ece99e14b00a003"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false,
+          "comment": "0392adc533df43bbafd7"
+        },
+        "0c00a04f7cde4fc09ac8": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "0ade607002454712822e",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Mouse",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "0ade607002454712822e": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "a4892a9af00e45c5b0fc",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "0c00a04f7cde4fc09ac8"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "f5149988ec924911a1bb": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "a4892a9af00e45c5b0fc",
+          "inputs": {
+            "OPERAND1": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "a4892a9af00e45c5b0fc": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "ce81de2272af4eccaec5",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "0ade607002454712822e"
+            ],
+            "OPERAND2": [
+              2,
+              "f5149988ec924911a1bb"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ce81de2272af4eccaec5": {
+          "opcode": "control_wait_until",
+          "next": null,
+          "parent": "c103af0490b34370804a",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "a4892a9af00e45c5b0fc"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "9ce795233582431cb8e7": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "537038c83eb6437bb0cf",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "657475128c7744db83d2"
+            ],
+            "SUBSTACK": [
+              2,
+              "d5859f8789ad47f7990c"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "537038c83eb6437bb0cf": {
+          "opcode": "control_forever",
+          "next": null,
+          "parent": "5e8b214763134682a6c7",
+          "inputs": {
+            "SUBSTACK": [
+              2,
+              "9ce795233582431cb8e7"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "3d6bc461bb1043049164": {
+          "opcode": "event_whenbroadcastreceived",
+          "next": "a390edaf4c1b41918ad2",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "BROADCAST_OPTION": [
+              "NextLevel",
+              "de87a4bf66de43bca569"
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 900,
+          "y": 0
+        },
+        "a390edaf4c1b41918ad2": {
+          "opcode": "data_changevariableby",
+          "next": "4a20b6218fd3496a9e38",
+          "parent": "3d6bc461bb1043049164",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Level",
+              "ec8faaa85dba4392961c"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false,
+          "comment": "f9231c50fdd44536ba7c"
+        },
+        "4a20b6218fd3496a9e38": {
+          "opcode": "procedures_call",
+          "next": null,
+          "parent": "a390edaf4c1b41918ad2",
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": false,
+          "mutation": {
+            "tagName": "mutation",
+            "children": [],
+            "proccode": "startTp",
+            "argumentids": "[]",
+            "warp": "false"
+          }
+        }
+      },
+      "comments": {
+        "0392adc533df43bbafd7": {
+          "blockId": "c103af0490b34370804a",
+          "x": 176,
+          "y": 144,
+          "width": 280,
+          "height": 100,
+          "minimized": false,
+          "text": "Erst wieder auslösen, wenn Maus weg ist"
+        },
+        "f9231c50fdd44536ba7c": {
+          "blockId": "a390edaf4c1b41918ad2",
+          "x": 1076,
+          "y": 48,
+          "width": 280,
+          "height": 100,
+          "minimized": false,
+          "text": "Nur das Ziel teleportieren"
+        }
+      },
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "af4cd54e776031bc9cc54ddd6892f97b",
+          "name": "Button2-a",
+          "bitmapResolution": 1,
+          "md5ext": "af4cd54e776031bc9cc54ddd6892f97b.svg",
+          "dataFormat": "svg",
+          "rotationCenterX": 72,
+          "rotationCenterY": 72
+        }
+      ],
+      "sounds": [],
+      "layerOrder": 4,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "all around"
+    }
+  ],
+  "monitors": [
+    {
+      "id": "c064892ee7b64f43beb9",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "Leben"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 0,
+      "visible": true,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "20386ece99e14b00a003",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "Movement"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 0,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "066c8e08500744dd8de0",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "fertigeBloecke"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 0,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "ec8faaa85dba4392961c",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "Level"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 36,
+      "visible": true,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "6a1851a6ea4e4904a54e",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "velocityY"
+      },
+      "spriteName": "MouseHitbox",
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 0,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "1a1089a178374b838919",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "grounded"
+      },
+      "spriteName": "MouseHitbox",
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 0,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    }
+  ],
+  "extensions": [],
+  "meta": {
+    "semver": "3.0.0",
+    "vm": "0.2.0",
+    "agent": "scrape-transpiler/7.0"
+  }
+}
