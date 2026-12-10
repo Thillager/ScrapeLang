@@ -288,9 +288,9 @@ public class Main extends JFrame {
 		ac("video.setTransparency",   "video.setTransparency();",                     "video.setTransparency(percent)", "Video-Transparenz setzen",                   2);
 
 		ac("keyPressed",              "keyPressed(\"\")",                        "keyPressed(\"key\")",            "Taste gedrückt? (Ausdruck)",                 2);
-		ac("touching",                "touching(\"\");",                              "touching(\"target\")",           "Berührt Sprite/Maus? (Ausdruck)",            3);
-		ac("touchingColor",           "touchingColor();",                             "touchingColor(color)",           "Berührt Farbe? (Ausdruck)",                  2);
-		ac("distanceTo",              "distanceTo(\"\");",                            "distanceTo(\"target\")",           "Abstand zu Sprite/Maus (Ausdruck)",          3);
+		ac("touching",                "touching(\"\")",                              "touching(\"target\")",           "Berührt Sprite/Maus? (Ausdruck)",            2);
+		ac("touchingColor",           "touchingColor()",                             "touchingColor(color)",           "Berührt Farbe? (Ausdruck)",                  1);
+		ac("distanceTo",              "distanceTo(\"\")",                            "distanceTo(\"target\")",           "Abstand zu Sprite/Maus (Ausdruck)",          2);
 		ac(".indexOf",                ".indexOf(\"\")",                               ".indexOf(\"sub\")",              "Index von Teilstring (Ausdruck)",            2);
 		ac("true",                    "true",                                         "true",                           "Boolean wahr",                               0);
 		ac("false",                   "false",                                        "false",                          "Boolean falsch",                             0);
