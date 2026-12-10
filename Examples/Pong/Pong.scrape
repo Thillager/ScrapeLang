@@ -1,0 +1,70 @@
+public Stage Buehne {
+	addBackdrop("Forest");
+}
+
+public Sprite Ball {
+	addCostume("Ball-a");
+
+	public hidden var lastTouch;
+
+	onFlagClicked {
+		goTo(0, 0);
+		pointDir(Math.random(60,120));
+		forever {
+			if (touching("Block1") || touching("Block2")) {
+				pointDir(direction - 180 - Math.random(0, 30) + Math.random(0, 30));
+				move(10);
+			}
+			move(10);
+
+			if (touching("_edge_")) {
+				sayFor(lastTouch, 1);
+				sayFor("Hat verloren", 1.5);
+				stop("all");
+			}
+		}
+	}
+}
+
+public Sprite Block1 {
+	addCostume("Button3-a");
+
+	onKeyPressed("w") {
+		changeY(20);
+	}
+	onKeyPressed("s") {
+		changeY(-20);
+	}
+		
+	onFlagClicked {
+		goTo(-200, 0);
+		pointDir(0);
+		forever {
+			if (touching("Ball")) {
+				lastTouch = "Block2";	
+			}
+		}
+	}
+	
+}
+
+public Sprite Block2 {
+	addCostume("Button3-b");
+
+	onKeyPressed("up arrow") {
+		changeY(20);
+	}
+	onKeyPressed("down arrow") {
+		changeY(-20);
+	}
+
+	onFlagClicked {
+		goTo(200, 0);
+		pointDir(0);
+		forever {
+			if (touching("Ball")) {
+				lastTouch = "Block1";	
+			}
+		}
+	}
+}

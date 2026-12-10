@@ -1,0 +1,1131 @@
+{
+  "targets": [
+    {
+      "isStage": true,
+      "name": "Stage",
+      "variables": {
+        "b1f0d7273438472aa638": [
+          "lastTouch",
+          0
+        ]
+      },
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {},
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "92968ac16b2f0c3f7835a6dacd172c7b",
+          "name": "Forest",
+          "bitmapResolution": 2,
+          "md5ext": "92968ac16b2f0c3f7835a6dacd172c7b.png",
+          "dataFormat": "png",
+          "rotationCenterX": 480,
+          "rotationCenterY": 360
+        }
+      ],
+      "sounds": [],
+      "layerOrder": 0,
+      "tempo": 60,
+      "volume": 100,
+      "videoTransparency": 50,
+      "videoState": "on",
+      "textToSpeechLanguage": null
+    },
+    {
+      "isStage": false,
+      "name": "Ball",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "fcc02959ed19455fa064": {
+          "opcode": "event_whenflagclicked",
+          "next": "a561c09b22774ffa98b3",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 0,
+          "y": 0
+        },
+        "b61f6f5b298c46b3bb2f": {
+          "opcode": "data_hidevariable",
+          "next": null,
+          "parent": "a561c09b22774ffa98b3",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "lastTouch",
+              "b1f0d7273438472aa638"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "a561c09b22774ffa98b3": {
+          "opcode": "data_setvariableto",
+          "next": "b61f6f5b298c46b3bb2f",
+          "parent": "fcc02959ed19455fa064",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                ""
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "lastTouch",
+              "b1f0d7273438472aa638"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "9b695a98a287474a8774": {
+          "opcode": "event_whenflagclicked",
+          "next": "80b7f5dad99d40ceba8c",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 300,
+          "y": 0
+        },
+        "80b7f5dad99d40ceba8c": {
+          "opcode": "motion_gotoxy",
+          "next": "6b54121ebfdb4532b533",
+          "parent": "9b695a98a287474a8774",
+          "inputs": {
+            "X": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "Y": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "48f080602d2543958e6a": {
+          "opcode": "operator_random",
+          "next": null,
+          "parent": "6b54121ebfdb4532b533",
+          "inputs": {
+            "FROM": [
+              1,
+              [
+                4,
+                "60"
+              ]
+            ],
+            "TO": [
+              1,
+              [
+                4,
+                "120"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "6b54121ebfdb4532b533": {
+          "opcode": "motion_pointindirection",
+          "next": "050b078a68c840f3a490",
+          "parent": "80b7f5dad99d40ceba8c",
+          "inputs": {
+            "DIRECTION": [
+              2,
+              "48f080602d2543958e6a"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "59e44eaeef0740f7be7d": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "9434faaefe7b40439ec6",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Block1",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "9434faaefe7b40439ec6": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "c4719ea3a3614b628a06",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "59e44eaeef0740f7be7d"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "0e082c9328b749138245": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "6f65a3bfcdc4401483d3",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Block2",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "6f65a3bfcdc4401483d3": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "c4719ea3a3614b628a06",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "0e082c9328b749138245"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "c4719ea3a3614b628a06": {
+          "opcode": "operator_or",
+          "next": null,
+          "parent": "c77e119f83ff41e2aff3",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "9434faaefe7b40439ec6"
+            ],
+            "OPERAND2": [
+              2,
+              "6f65a3bfcdc4401483d3"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "99583899c88b4b46ac4a": {
+          "opcode": "motion_direction",
+          "next": null,
+          "parent": "12f7b67170e84f9fa23a",
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "12f7b67170e84f9fa23a": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "0e8b95b67baa47c5ac64",
+          "inputs": {
+            "NUM1": [
+              2,
+              "99583899c88b4b46ac4a"
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "180"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "992164dbd23341059260": {
+          "opcode": "operator_random",
+          "next": null,
+          "parent": "0e8b95b67baa47c5ac64",
+          "inputs": {
+            "FROM": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "TO": [
+              1,
+              [
+                4,
+                "30"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "0e8b95b67baa47c5ac64": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "27fff08c70a142d595ab",
+          "inputs": {
+            "NUM1": [
+              2,
+              "12f7b67170e84f9fa23a"
+            ],
+            "NUM2": [
+              2,
+              "992164dbd23341059260"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "f04572af67744ac6920d": {
+          "opcode": "operator_random",
+          "next": null,
+          "parent": "27fff08c70a142d595ab",
+          "inputs": {
+            "FROM": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "TO": [
+              1,
+              [
+                4,
+                "30"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "27fff08c70a142d595ab": {
+          "opcode": "operator_add",
+          "next": null,
+          "parent": "789b685ca88045b7af78",
+          "inputs": {
+            "NUM1": [
+              2,
+              "0e8b95b67baa47c5ac64"
+            ],
+            "NUM2": [
+              2,
+              "f04572af67744ac6920d"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "789b685ca88045b7af78": {
+          "opcode": "motion_pointindirection",
+          "next": "c9c3dcbe37214586af71",
+          "parent": "c77e119f83ff41e2aff3",
+          "inputs": {
+            "DIRECTION": [
+              2,
+              "27fff08c70a142d595ab"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "c9c3dcbe37214586af71": {
+          "opcode": "motion_movesteps",
+          "next": null,
+          "parent": "789b685ca88045b7af78",
+          "inputs": {
+            "STEPS": [
+              1,
+              [
+                4,
+                "10"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "c77e119f83ff41e2aff3": {
+          "opcode": "control_if",
+          "next": "16c9c3988c884f0d8292",
+          "parent": "050b078a68c840f3a490",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "c4719ea3a3614b628a06"
+            ],
+            "SUBSTACK": [
+              2,
+              "789b685ca88045b7af78"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "16c9c3988c884f0d8292": {
+          "opcode": "motion_movesteps",
+          "next": "6ddd0deb8dc0409e97a4",
+          "parent": "c77e119f83ff41e2aff3",
+          "inputs": {
+            "STEPS": [
+              1,
+              [
+                4,
+                "10"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "2be7a24c9fbd4796a59e": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "a4f6d72045254d28a56b",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "_edge_",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "a4f6d72045254d28a56b": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "6ddd0deb8dc0409e97a4",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "2be7a24c9fbd4796a59e"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "8c3e0ea6b4f74b74a399": {
+          "opcode": "data_variable",
+          "next": null,
+          "parent": "82efc59510ba4fd9a392",
+          "inputs": {},
+          "fields": {
+            "VARIABLE": [
+              "lastTouch",
+              "b1f0d7273438472aa638"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "82efc59510ba4fd9a392": {
+          "opcode": "looks_sayforsecs",
+          "next": "8995844e09de42e6bff4",
+          "parent": "6ddd0deb8dc0409e97a4",
+          "inputs": {
+            "MESSAGE": [
+              2,
+              "8c3e0ea6b4f74b74a399"
+            ],
+            "SECS": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "8995844e09de42e6bff4": {
+          "opcode": "looks_sayforsecs",
+          "next": "3b30d87bfee64fe0acf2",
+          "parent": "82efc59510ba4fd9a392",
+          "inputs": {
+            "MESSAGE": [
+              1,
+              [
+                10,
+                "Hat verloren"
+              ]
+            ],
+            "SECS": [
+              1,
+              [
+                4,
+                "1.5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "3b30d87bfee64fe0acf2": {
+          "opcode": "control_stop",
+          "next": null,
+          "parent": "8995844e09de42e6bff4",
+          "inputs": {},
+          "fields": {
+            "STOP_OPTION": [
+              "all",
+              null
+            ]
+          },
+          "shadow": false,
+          "topLevel": false,
+          "mutation": {
+            "tagName": "mutation",
+            "children": [],
+            "hasnext": "false"
+          }
+        },
+        "6ddd0deb8dc0409e97a4": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "16c9c3988c884f0d8292",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "a4f6d72045254d28a56b"
+            ],
+            "SUBSTACK": [
+              2,
+              "82efc59510ba4fd9a392"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "050b078a68c840f3a490": {
+          "opcode": "control_forever",
+          "next": null,
+          "parent": "6b54121ebfdb4532b533",
+          "inputs": {
+            "SUBSTACK": [
+              2,
+              "c77e119f83ff41e2aff3"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "3c6241985b581284ec191f9d1deffde8",
+          "name": "Ball-a",
+          "bitmapResolution": 1,
+          "md5ext": "3c6241985b581284ec191f9d1deffde8.svg",
+          "dataFormat": "svg",
+          "rotationCenterX": 22,
+          "rotationCenterY": 22
+        }
+      ],
+      "sounds": [],
+      "layerOrder": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "all around"
+    },
+    {
+      "isStage": false,
+      "name": "Block1",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "253bb7e4173d4251b118": {
+          "opcode": "event_whenkeypressed",
+          "next": "b0780f1105d94e2f92c9",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "KEY_OPTION": [
+              "w",
+              null
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 0,
+          "y": 0
+        },
+        "b0780f1105d94e2f92c9": {
+          "opcode": "motion_changeyby",
+          "next": null,
+          "parent": "253bb7e4173d4251b118",
+          "inputs": {
+            "DY": [
+              1,
+              [
+                4,
+                "20"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "39c7f2f0079c4c7c875a": {
+          "opcode": "event_whenkeypressed",
+          "next": "7c3cd53c3d634ec6a327",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "KEY_OPTION": [
+              "s",
+              null
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 300,
+          "y": 0
+        },
+        "1728e16aade544da8ce8": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "7c3cd53c3d634ec6a327",
+          "inputs": {
+            "NUM1": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "20"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "7c3cd53c3d634ec6a327": {
+          "opcode": "motion_changeyby",
+          "next": null,
+          "parent": "39c7f2f0079c4c7c875a",
+          "inputs": {
+            "DY": [
+              2,
+              "1728e16aade544da8ce8"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "bdb173d49f2241caae7d": {
+          "opcode": "event_whenflagclicked",
+          "next": "7a40d916ddf3435cba8f",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 600,
+          "y": 0
+        },
+        "393cfce786324340ad10": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "7a40d916ddf3435cba8f",
+          "inputs": {
+            "NUM1": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "200"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "7a40d916ddf3435cba8f": {
+          "opcode": "motion_gotoxy",
+          "next": "e7516227b1474f96b2c7",
+          "parent": "bdb173d49f2241caae7d",
+          "inputs": {
+            "X": [
+              2,
+              "393cfce786324340ad10"
+            ],
+            "Y": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "e7516227b1474f96b2c7": {
+          "opcode": "motion_pointindirection",
+          "next": "1d17829b6533480ab223",
+          "parent": "7a40d916ddf3435cba8f",
+          "inputs": {
+            "DIRECTION": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "74d2877609ca4aa49823": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "c272c15d3eba497bb4e2",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Ball",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "c272c15d3eba497bb4e2": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "b782f25a46e046038105",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "74d2877609ca4aa49823"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "f17557db59c84854aa69": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "b782f25a46e046038105",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "Block2"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "lastTouch",
+              "b1f0d7273438472aa638"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "b782f25a46e046038105": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "1d17829b6533480ab223",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "c272c15d3eba497bb4e2"
+            ],
+            "SUBSTACK": [
+              2,
+              "f17557db59c84854aa69"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "1d17829b6533480ab223": {
+          "opcode": "control_forever",
+          "next": null,
+          "parent": "e7516227b1474f96b2c7",
+          "inputs": {
+            "SUBSTACK": [
+              2,
+              "b782f25a46e046038105"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "5021f6b7d166873ef0711c4d4a351912",
+          "name": "Button3-a",
+          "bitmapResolution": 1,
+          "md5ext": "5021f6b7d166873ef0711c4d4a351912.svg",
+          "dataFormat": "svg",
+          "rotationCenterX": 72,
+          "rotationCenterY": 72
+        }
+      ],
+      "sounds": [],
+      "layerOrder": 2,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "all around"
+    },
+    {
+      "isStage": false,
+      "name": "Block2",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "ea849c81c3374eaea5e6": {
+          "opcode": "event_whenkeypressed",
+          "next": "ba7680ce65ff45298aef",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "KEY_OPTION": [
+              "up arrow",
+              null
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 0,
+          "y": 0
+        },
+        "ba7680ce65ff45298aef": {
+          "opcode": "motion_changeyby",
+          "next": null,
+          "parent": "ea849c81c3374eaea5e6",
+          "inputs": {
+            "DY": [
+              1,
+              [
+                4,
+                "20"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "bb3e1578b7954555aac6": {
+          "opcode": "event_whenkeypressed",
+          "next": "5e067e09ab104ce9bedb",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "KEY_OPTION": [
+              "down arrow",
+              null
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 300,
+          "y": 0
+        },
+        "da37144de75242a496af": {
+          "opcode": "operator_subtract",
+          "next": null,
+          "parent": "5e067e09ab104ce9bedb",
+          "inputs": {
+            "NUM1": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "NUM2": [
+              1,
+              [
+                4,
+                "20"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "5e067e09ab104ce9bedb": {
+          "opcode": "motion_changeyby",
+          "next": null,
+          "parent": "bb3e1578b7954555aac6",
+          "inputs": {
+            "DY": [
+              2,
+              "da37144de75242a496af"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "a50c1136685f49e1846c": {
+          "opcode": "event_whenflagclicked",
+          "next": "b92d16d26cd84119a9e2",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 600,
+          "y": 0
+        },
+        "b92d16d26cd84119a9e2": {
+          "opcode": "motion_gotoxy",
+          "next": "be9d63b734c7471c9343",
+          "parent": "a50c1136685f49e1846c",
+          "inputs": {
+            "X": [
+              1,
+              [
+                4,
+                "200"
+              ]
+            ],
+            "Y": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "be9d63b734c7471c9343": {
+          "opcode": "motion_pointindirection",
+          "next": "fdf084a97825499ba37b",
+          "parent": "b92d16d26cd84119a9e2",
+          "inputs": {
+            "DIRECTION": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "2ea4ff16c0864dddb814": {
+          "opcode": "sensing_touchingobjectmenu",
+          "next": null,
+          "parent": "84eec24becd84daf9fc5",
+          "inputs": {},
+          "fields": {
+            "TOUCHINGOBJECTMENU": [
+              "Ball",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "84eec24becd84daf9fc5": {
+          "opcode": "sensing_touchingobject",
+          "next": null,
+          "parent": "c4584a3341064cbbb4b7",
+          "inputs": {
+            "TOUCHINGOBJECTMENU": [
+              1,
+              "2ea4ff16c0864dddb814"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "d6cbec5b386348f3a689": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "c4584a3341064cbbb4b7",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "Block1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "lastTouch",
+              "b1f0d7273438472aa638"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "c4584a3341064cbbb4b7": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "fdf084a97825499ba37b",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "84eec24becd84daf9fc5"
+            ],
+            "SUBSTACK": [
+              2,
+              "d6cbec5b386348f3a689"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "fdf084a97825499ba37b": {
+          "opcode": "control_forever",
+          "next": null,
+          "parent": "be9d63b734c7471c9343",
+          "inputs": {
+            "SUBSTACK": [
+              2,
+              "c4584a3341064cbbb4b7"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "a3b357ea21773bcb3545a227ee877e9a",
+          "name": "Button3-b",
+          "bitmapResolution": 1,
+          "md5ext": "a3b357ea21773bcb3545a227ee877e9a.svg",
+          "dataFormat": "svg",
+          "rotationCenterX": 72,
+          "rotationCenterY": 72
+        }
+      ],
+      "sounds": [],
+      "layerOrder": 3,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "all around"
+    }
+  ],
+  "monitors": [
+    {
+      "id": "b1f0d7273438472aa638",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "lastTouch"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 0,
+      "visible": false,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    }
+  ],
+  "extensions": [],
+  "meta": {
+    "semver": "3.0.0",
+    "vm": "0.2.0",
+    "agent": "scrape-transpiler/7.0"
+  }
+}
