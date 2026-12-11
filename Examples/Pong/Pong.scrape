@@ -8,14 +8,14 @@ public Sprite Ball {
 	public hidden var lastTouch;
 
 	onFlagClicked {
-		goTo(0, 0);
-		pointDir(Math.random(60,120));
+		goTo(-80, 0);
+		pointDir(Math.random(100,140));
 		forever {
 			if (touching("Block1") || touching("Block2")) {
 				pointDir(0- direction);
 			}
-			move(5);
-			bounceOnEdge();
+			move(15);
+			bo	unceOnEdge();
 			if (xPosition <= -210) {
 				sayFor("Spieler 1 hat verloren", 2);
 				stop("all");
