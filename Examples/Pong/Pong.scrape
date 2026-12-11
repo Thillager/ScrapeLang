@@ -12,14 +12,17 @@ public Sprite Ball {
 		pointDir(Math.random(60,120));
 		forever {
 			if (touching("Block1") || touching("Block2")) {
-				pointDir(direction - 180 - Math.random(0, 30) + Math.random(0, 30));
-				move(10);
+				pointDir(0- direction);
 			}
-			move(10);
-
-			if (touching("_edge_")) {
-				sayFor(lastTouch, 1);
-				sayFor("Hat verloren", 1.5);
+			move(5);
+			bounceOnEdge();
+			if (xPosition <= -210) {
+				sayFor("Spieler 1 hat verloren", 2);
+				stop("all");
+			}
+			
+			if (xPosition >= 210) {
+				sayFor("Spieler 2 hat verloren", 2);
 				stop("all");
 			}
 		}
